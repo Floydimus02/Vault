@@ -599,6 +599,7 @@ function dropExcluded_(e) {
   Object.keys(e.h).forEach(k => {
     if (!CONFIG.EXCLUDE.test(k.replace(/\|/g, ' '))) return;
     e.nw -= e.h[k];
+    if (e.assets != null && e.h[k] > 0) e.assets -= e.h[k];
     delete e.h[k];
   });
   return e;
@@ -607,6 +608,8 @@ function toLogEntry_(now, slot, W, M) {
   const h = {}, cls = {}, mkt = {};
   W.holdings.forEach(x => { h[x.key] = Math.round(x.val * 100) / 100; const k = x.g + '|' + x.cls; cls[k] = (cls[k] || 0) + x.val; });
   M.list.forEach(x => { mkt[x.label] = x.val; });
+  if (M.cpi != null && !isNaN(M.cpi)) mkt['Inflation'] = M.cpi;
+  if (M.repo != null && !isNaN(M.repo)) mkt['RBI repo rate'] = M.repo;
   return { ts: now.getTime(), slot, nw: W.nw, assets: W.assets, liab: W.liab, h, cls, mkt };
 }
 function appendLog_(ss, e) {
@@ -725,7 +728,7 @@ function renderEmail_(o) {
     const rows = M.list.map(x => {
       const p = ref.d1 && ref.d1.mkt[x.label];
       const lvl = x.kind === 'inr' ? inr_(x.val) : x.kind === 'fx' ? '₹' + x.val.toFixed(2) : x.kind === 'usd' ? '$' + x.val.toFixed(2) : num2_(x.val);
-      return [x.label, lvl, p != null ? pctDelta_((x.val - p) / p) : ''];
+      return [x.label, lvl, p != null ? pctDelta_((x.val - p) / p, x.kind === 'fx' || /crude/i.test(x.label)) : ''];
     }).concat([['Inflation', pct_(M.cpi, 2), ''], ['RBI repo rate', pct_(M.repo, 2), '']].filter(r => r[1] !== '—'));
     const keep = [0, 1, 2].filter(i => i < 2 || rows.some(r => r[i] !== ''));
     S_.markets = section_('Markets', (ref.d1 ? `<div style="font-size:13px;color:${C.muted};margin:-6px 0 10px">Change against the ${closeOf(ref.d1)}</div>` : '')
@@ -959,7 +962,8 @@ function deltaText_(d, base) {
   if (Math.abs(d) < 1) return `<span style="color:${C.muted}">0</span>`;
   return `<span style="color:${d > 0 ? C.green : C.red};font-weight:600;white-space:nowrap">${sign_(d)}${inrC_(Math.abs(d))}${base ? ` <span style="font-weight:400">(${sign_(d)}${Math.abs(d / base * 100).toFixed(2)}%)</span>` : ''}</span>`;
 }
-function pctDelta_(p) { return isNaN(p) ? '' : `<span style="color:${p > 0 ? C.green : p < 0 ? C.red : C.muted};font-weight:600">${sign_(p)}${Math.abs(p * 100).toFixed(2)}%</span>`; }
+// inv: a rise is bad news (the rupee weakening, crude dearer), so up is red and down is green
+function pctDelta_(p, inv) { return isNaN(p) ? '' : `<span style="color:${(inv ? -p : p) > 0 ? C.green : (inv ? -p : p) < 0 ? C.red : C.muted};font-weight:600">${sign_(p)}${Math.abs(p * 100).toFixed(2)}%</span>`; }
 function pill_(t, fg, bg) { return `<span style="display:inline-block;background:${bg};color:${fg};border-radius:3px;padding:3px 10px;font-size:12px;font-weight:700;white-space:nowrap">${esc_(t)}</span>`; }
 /** Name, value · share, optional 24-hour delta, and a bar. Used by Allocation, Liquidity and purpose, Spend. */
 function miniBars_(rows, base) {
@@ -1130,7 +1134,7 @@ function buildAppData_() {
   // "Since last close" compares with the latest close from an earlier day, never with a reading taken earlier today.
   const todayKey = dayKey_(now.getTime()), past = closes.filter(c => c.k < todayKey);
   const d1 = past.length ? past[past.length - 1] : null;
-  const ref = { d1, past, d7: closest_(past, now.getTime() - 7 * 864e5, 1.5 * 864e5), d30: closest_(past, now.getTime() - 30 * 864e5, 3 * 864e5) };
+  const ref = { d1, past, d7: closest_(past, now.getTime() - 7 * 864e5, 1.5 * 864e5), d30: closest_(past, now.getTime() - 30 * 864e5, 3 * 864e5), d365: closest_(past, now.getTime() - 365 * 864e5, 7 * 864e5) };
   const loan = run('Home loan', () => appLoan_(ss, W, now), null);
   const ledger = run('Rewards ledger', () => appRewards_(ss, W, now), null);
 
@@ -1170,6 +1174,27 @@ function appCloses_(log, now) {
   return c.filter(e => e.ts <= now.getTime());
 }
 
+/**
+ * One value against the daily closes, for 1D, 1W, 1M and 1Y. Each entry is { k: close day, v: value then }.
+ * 1D is the latest close; when the value is the same as then (a holiday, a rate that moves twice a day),
+ * it is the latest close where the value was different, marked held, so the page says "Since DD MMM".
+ */
+function appChanges_(cur, get, ref, tol) {
+  const out = {}, t = tol || 1e-9;
+  if (cur == null || isNaN(cur)) return out;
+  const at = e => { if (!e) return null; const v = get(e); return v == null || isNaN(v) ? null : { k: e.k, v: Number(v) }; };
+  const same = v => Math.abs(cur - v) <= t;
+  const d1 = at(ref.d1);
+  if (d1) {
+    out.d = d1;
+    if (same(d1.v)) {
+      for (let i = ref.past.length - 2; i >= 0; i--) { const x = at(ref.past[i]); if (x && !same(x.v)) { out.d = Object.assign(x, { held: true }); break; } }
+    }
+  }
+  [['w', ref.d7], ['m', ref.d30], ['y', ref.d365]].forEach(([id, e]) => { const x = at(e); if (x) out[id] = x; });
+  return out;
+}
+
 /* ---------- Home ---------- */
 
 function appHome_(W, A, M, closes, ref, loan, now) {
@@ -1181,7 +1206,7 @@ function appHome_(W, A, M, closes, ref, loan, now) {
   const series = past.filter(c => c.k >= yearAgo).map(c => ({ k: c.k, nw: Math.round(c.nw) })).concat([{ k: todayKey, nw: Math.round(W.nw), live: true }]);
   const markets = M.list.map(x => {
     const p = d1 && d1.mkt ? d1.mkt[x.label] : null;
-    return { label: x.label, kind: x.kind, val: x.val, pct: p != null && p ? (x.val - p) / p : (isNaN(x.dayPct) ? null : x.dayPct) };
+    return { label: x.label, kind: x.kind, val: x.val, pct: p != null && p ? (x.val - p) / p : (isNaN(x.dayPct) ? null : x.dayPct), ch: appChanges_(x.val, e => e.mkt ? e.mkt[x.label] : null, ref) };
   });
   if (M.cpi != null) markets.push({ label: 'Inflation', kind: 'pct', val: M.cpi, pct: null, asOf: M.cpiDate ? dayKey_(M.cpiDate.getTime()) : null });
   if (M.repo != null) markets.push({ label: 'RBI repo rate', kind: 'pct', val: M.repo, pct: null, asOf: M.repoDate ? dayKey_(M.repoDate.getTime()) : null });
@@ -1200,8 +1225,8 @@ function appHome_(W, A, M, closes, ref, loan, now) {
     const today = startOfDay_(now), left = Math.round((new Date(loan.nextDue) - today) / 864e5);
     if (left <= G.DAYS_BEFORE && loan.bank && loan.bank.bal < G.MIN) emiAlert = { left, bal: loan.bank.bal, min: G.MIN, emi: loan.emi, due: loan.nextDue, bank: loan.bank.name, critical: loan.bank.bal < loan.emi };
   }
-  return { nw: W.nw, assets: W.assets, liab: W.liab, deltas, series, firstClose: closes.length ? closes[0].k : null, lastClose: d1 ? d1.k : null,
-    markets, marketsAgainst: d1 ? d1.k : null, movers, moveShare, shown, emiAlert };
+  return { nw: W.nw, nwCh: appChanges_(W.nw, e => e.nw, ref, 0.5), assets: W.assets, liab: W.liab, deltas, series, firstClose: closes.length ? closes[0].k : null, lastClose: d1 ? d1.k : null,
+    markets, marketsAgainst: d1 ? d1.k : null, movers, moveShare, shown, moverRule: CONFIG.APP.MOVERS.map(([lim, n]) => [isFinite(lim) ? lim : null, n]), emiAlert };
 }
 
 /* ---------- Income ---------- */
@@ -1606,7 +1631,7 @@ function appInvest_(ss, W, A, ref) {
     if (r) { const i = r.findIndex(c => /^total portfolio$/i.test(str_(c))); port = { invested: num_(r[i + 1]), value: num_(r[i + 2]), gain: num_(r[i + 3]), ret: num_(r[i + 4]) }; }
   } catch (e) { console.error('Portfolio totals: ' + e.message); }
   const assetsD = d1 ? sum_(A.map(dOf).filter(x => x != null)) : null;
-  return { total: W.assets, d: assetsD, port, alloc, types: list, fd: W.fd };
+  return { total: W.assets, d: assetsD, ch: appChanges_(W.assets, e => e.assets, ref, 0.5), port, alloc, types: list, fd: W.fd };
 }
 
 /** Every asset holding's detail: the holdings row, its Portfolio row (cost, units, price) and its XIRR lots. */
@@ -1620,7 +1645,8 @@ function appHoldings_(ss, W, A, I, ref, now) {
   const d1 = ref.d1, out = {};
   A.forEach(h => {
     const o = { id: h.key, name: h.name, cls: h.cls, cat: h.cat, cust: h.cust, veh: h.veh, liq: h.liq, fn: h.fn, note: h.note, taxation: h.taxation,
-      val: h.val, prev: h.prev, d: d1 && d1.h[h.key] != null ? h.val - d1.h[h.key] : null, xirr: isNaN(h.xirr) ? null : h.xirr, beatsFd: h.beatsFd, beatsCpi: h.beatsCpi, type: appType_(h) };
+      val: h.val, prev: h.prev, d: d1 && d1.h[h.key] != null ? h.val - d1.h[h.key] : null, xirr: isNaN(h.xirr) ? null : h.xirr, beatsFd: h.beatsFd, beatsCpi: h.beatsCpi, type: appType_(h),
+      ch: appChanges_(h.val, e => e.h[h.key], ref, 0.005) };
     // Portfolio row from the Amount: T formula, e.g. =Portfolio!H5 or =Portfolio!N27
     const pm = h.formula.match(/portfolio'?!\$?([A-Z]+)\$?(\d+)/i);
     if (pm && portV && !/^D$/i.test(pm[1])) {
