@@ -148,7 +148,13 @@ header.top .ib .ms{font-size:20px}
 /* Canvas and cards */
 main{padding:20px 16px 32px;gap:16px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px 20px 18px}
-.card:has(.big){box-shadow:var(--lift);border-color:transparent}
+.card:has(.big),[data-view=home] main>section.card:first-of-type,[data-view=income] main>section.card:first-of-type,[data-view=spend] main>section.card:first-of-type,[data-view=invest] main>section.card:first-of-type,[data-view=check] main>section.card:first-of-type{box-shadow:var(--lift);border-color:transparent}
+.sh.mgrp{margin:12px 0 0;padding-bottom:2px}
+.lico{flex:none;width:24px;font-size:22px;line-height:1;color:var(--acc);text-align:center}
+.lico+.rl{flex:1;min-width:0}
+.persel{position:relative;display:inline-flex;align-items:center;margin-right:4px}
+.persel select{appearance:none;-webkit-appearance:none;height:36px;padding:0 28px 0 12px;border:1px solid var(--line);border-radius:18px;background:var(--tbb);color:var(--tb);font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+.persel .ms{position:absolute;right:8px;font-size:18px;color:var(--tb);pointer-events:none}
 .ttl{font-size:16px;font-weight:600;color:var(--ink);gap:10px}
 .ttl .ms{font-size:20px;color:var(--ink)}
 .card > .ttl:first-child,.card > div:first-child:has(> .ttl){border-bottom:1px solid var(--line)}
@@ -314,14 +320,48 @@ function themeToggle() { var dark = document.documentElement.classList.contains(
 function privacyBtn() { var t = mask ? 'Show large amounts' : 'Hide large amounts'; return '<button type="button" class="ib' + (mask ? ' on' : '') + '" aria-pressed="' + mask + '" aria-label="' + t + '" title="' + t + '" data-act="mask"><span class="ms">' + (mask ? 'visibility_off' : 'visibility') + '</span></button>'; }
 function header(title, sub, opts) {
   opts = opts || {};
-  if (opts.back) return '<header class="top back"><div class="hl"><button type="button" class="ib" aria-label="Back" data-act="back"><span class="ms">arrow_back</span></button><div class="rl"><h1>' + esc(title) + '</h1>' + (sub ? '<span class="hsub">' + esc(sub) + '</span>' : '') + '</div></div>' + '<div style="display:flex;align-items:center">' + themeToggle() + privacyBtn() + '</div></header>';
-  return '<header class="top"><div class="hl">' + (opts.logo !== false ? '<div class="logo" aria-hidden="true">' + BLOB + '</div>' : '') + '<div class="rl"><h1>' + esc(title) + '</h1>' + (sub ? '<span class="hsub">' + esc(sub) + '</span>' : '') + '</div></div>' + '<div style="display:flex;align-items:center">' + themeToggle() + privacyBtn() + '</div></header>';
+  if (opts.back) return '<header class="top back"><div class="hl"><button type="button" class="ib" aria-label="Back" data-act="back"><span class="ms">arrow_back</span></button><div class="rl"><h1>' + esc(title) + '</h1>' + (sub ? '<span class="hsub">' + esc(sub) + '</span>' : '') + '</div></div>' + '<div style="display:flex;align-items:center">' + perSel() + themeToggle() + privacyBtn() + '</div></header>';
+  return '<header class="top"><div class="hl">' + (opts.logo !== false ? '<div class="logo" aria-hidden="true">' + BLOB + '</div>' : '') + '<div class="rl"><h1>' + esc(title) + '</h1>' + (sub ? '<span class="hsub">' + esc(sub) + '</span>' : '') + '</div></div>' + '<div style="display:flex;align-items:center">' + perSel() + themeToggle() + privacyBtn() + '</div></header>';
 }
 function nav() {
   var T = [['home', 'home', 'Home'], ['income', 'payments', 'Income'], ['spend', 'shopping_bag', 'Spend'], ['invest', 'trending_up', 'Invest'], ['check', 'fact_check', 'Check'], ['search', 'search', 'Search']];
   var cur = S.page === 'payslips' || S.page === 'source' ? 'income' : S.page === 'loan' || S.page === 'subs' ? 'spend' : S.page === 'locker' || S.page === 'premiums' ? 'check' : S.page === 'holding' ? (S.tab === 'home' || S.tab === 'check' || S.tab === 'search' ? S.tab : 'invest') : S.tab;
   return '<nav class="tabs" aria-label="Primary">' + T.map(function (t) { return '<button type="button" class="' + (cur === t[0] ? 'on' : '') + '"' + (cur === t[0] ? ' aria-current="page"' : '') + ' data-act="tab" data-v="' + t[0] + '"><span class="ms">' + t[1] + '</span>' + t[2] + '</button>'; }).join('') + '</nav>';
 }
+// Row icons: one per kind of item, so a mixed list reads at a glance
+function lico(n, sz) { return '<span class="ms lico" aria-hidden="true"' + (sz ? ' style="font-size:' + sz + 'px;width:' + (sz + 2) + 'px"' : '') + '>' + n + '</span>'; }
+function pick(t, L, dflt) { t = String(t || ''); var m = L.find(function (x) { return x[0].test(t); }); return m ? m[1] : dflt; }
+function catIcon(n) { return pick(n, [[/household services|maid|cook|clean|help/i, 'cleaning_services'], [/utilit|household|electric|water|gas bill|internet|broadband|mobile|phone/i, 'home'], [/insur|amc/i, 'verified_user'], [/wellness|personal care|salon|groom|spa|fitness|gym/i, 'spa'], [/health|medic|doctor|pharma/i, 'medical_services'], [/commute|transport|fuel|cab|travel local|metro|car|bike/i, 'directions_car'], [/travel|holiday|trip|flight|hotel/i, 'flight'], [/entertain|lifestyle|movie|leisure|outing/i, 'local_activity'], [/food|dining|restaurant|eat/i, 'restaurant'], [/grocer/i, 'shopping_cart'], [/shop|cloth|apparel/i, 'shopping_bag'], [/educat|school|course|book/i, 'school'], [/subscri/i, 'subscriptions'], [/rent|emi|loan/i, 'account_balance'], [/gift|donat|charit|giving/i, 'volunteer_activism'], [/kid|child|baby/i, 'child_care'], [/pet/i, 'pets']], 'category'); }
+function incIcon(id) { return { salary: 'work', div: 'paid', reit: 'apartment', sgb: 'workspace_premium', sav: 'savings', fd: 'lock_clock', cg: 'show_chart', bonus: 'celebration' }[id] || 'payments'; }
+function typeIcon(t) { return pick(t, [[/^equity/i, 'show_chart'], [/^epf/i, 'badge'], [/^ppf/i, 'account_balance'], [/^nps/i, 'beach_access'], [/gold|silver/i, 'toll'], [/debt/i, 'request_quote'], [/real estate/i, 'apartment'], [/cash/i, 'account_balance_wallet']], 'pie_chart'); }
+function holdIcon(h) { if (!h) return 'pie_chart'; var t = [h.veh, h.name, h.cls, h.cat].join(' '); return pick(t, [[/sovereign gold|\bsgb\b/i, 'workspace_premium'], [/\breit\b|invit/i, 'apartment'], [/\betf\b|bees\b/i, 'stacked_line_chart'], [/mutual fund|\bmf\b|index fund/i, 'pie_chart'], [/stock|share|equity share|direct equity/i, 'candlestick_chart'], [/fixed deposit|\bfd\b|recurring deposit/i, 'lock_clock'], [/savings|current account|bank account/i, 'savings'], [/\bepf\b|provident/i, 'badge'], [/\bppf\b/i, 'account_balance'], [/\bnps\b|pension/i, 'beach_access'], [/gold|silver|jewel|coin|bullion/i, 'toll'], [/reward|voucher|gift card|wallet|pay balance/i, 'redeem'], [/property|flat|house|land|plot|real estate/i, 'apartment'], [/bond|debenture|debt/i, 'request_quote'], [/cash/i, 'account_balance_wallet']], typeIcon(h.type)); }
+function subIcon(it) { return pick(it.name + ' ' + (it.type || ''), [[/music|spotify|tidal|saavn|gaana|wynk|audible|podcast/i, 'headphones'], [/video|netflix|prime video|hotstar|jiocinema|sonyliv|zee5|youtube|stream|disney|mubi/i, 'movie'], [/password|1password|bitwarden|dashlane|lastpass|vpn|security/i, 'password'], [/office|microsoft 365|workspace|notion|productiv/i, 'work'], [/domain|hosting|website/i, 'language'], [/trading|demat|broker|zerodha|groww|upstox|amc/i, 'candlestick_chart'], [/cloud|storage|drive|icloud|dropbox|google one|photos backup/i, 'cloud'], [/news|times|paper|magazine|economist|kindle/i, 'newspaper'], [/pool|swim/i, 'pool'], [/gym|fitness|cult|yoga|sport|club/i, 'fitness_center'], [/temple|seva|church|mosque|gurudwara/i, 'temple_hindu'], [/donat|fund|charit|ngo|wikipedia|giving/i, 'volunteer_activism'], [/photo|camera|editor|design|adobe|canva/i, 'photo_camera'], [/game|xbox|playstation|steam/i, 'sports_esports'], [/ai|claude|chatgpt|gemini|copilot/i, 'auto_awesome'], [/phone|mobile|telecom|airtel|jio|broadband|internet/i, 'wifi']],
+  { Subscriptions: 'subscriptions', Memberships: 'card_membership', Giving: 'volunteer_activism', Purchases: 'shopping_cart' }[it.kind] || 'subscriptions'); }
+function resIcon(r) {
+  var t = r[4] || {}, a = t.act, v = t.v;
+  if (a === 'holding') return holdIcon(D.holdings[v]);
+  if (a === 'cat') { var c = ((D.spend || {}).cats || [])[v]; return catIcon(c ? c.k : r[2]); }
+  if (a === 'source') return incIcon(v);
+  if (a === 'payslips') return 'work';
+  if (a === 'taxsheet') return 'account_balance';
+  if (a === 'insg') return /term/i.test(r[1]) ? 'shield_person' : /health/i.test(r[1]) ? 'health_and_safety' : 'verified_user';
+  if (a === 'ratio') return 'speed';
+  if (a === 'reward') return 'stars';
+  if (a === 'sub') { var it = ((D.subs || {}).items || []).find(function (x) { return x.id === v; }); return it ? subIcon(it) : 'subscriptions'; }
+  if (a === 'page') return { locker: 'lock', premiums: 'verified_user', loan: 'real_estate_agent' }[v] || 'article';
+  return 'article';
+}
+// "since yesterday" when the reference is yesterday's close, otherwise "since DD MMM"
+function sinceLab(k) { var t = new Date(D.today + 'T12:00:00'); t.setDate(t.getDate() - 1); var y = t.getFullYear() + '-' + ('0' + (t.getMonth() + 1)).slice(-2) + '-' + ('0' + t.getDate()).slice(-2); return k === y ? 'since yesterday' : 'since ' + dayShort(k); }
+// Change over 1D, 1W, 1M and 1Y from the midnight log; 1D falls back to the last close where the value was different
+// One period for every change in the app, picked in the top bar: 1D (yesterday's close) unless changed
+var PER = { d: '1D', w: '1W', m: '1M', y: '1Y' };
+function per() { return S.per || 'd'; }
+function perSel() { return '<label class="persel" title="Compare with"><span class="sr">Compare with</span><select data-chg="per" aria-label="Compare every change with">' + ['d', 'w', 'm', 'y'].map(function (k) { return '<option value="' + k + '"' + (per() === k ? ' selected' : '') + '>' + PER[k] + '</option>'; }).join('') + '</select><span class="ms" aria-hidden="true">expand_more</span></label>'; }
+// A value against the chosen period's close: { d, p, k, held }, or null before the log reaches back that far
+function chg(cur, ch) { var c = ch && ch[per()]; if (!c || cur == null || isNaN(cur)) return null; var d = cur - c.v; return { d: d, p: c.v ? d / Math.abs(c.v) : null, k: c.k, held: !!c.held }; }
+function cap(t) { return t ? t.charAt(0).toUpperCase() + t.slice(1) : t; }
+var PERNEED = { d: 'a day', w: 'a week', m: 'a month', y: 'a year' };
 function stat(l, n, s, ncls) { return '<div class="stat"><span class="l">' + esc(l) + '</span><span class="n ' + (ncls || '') + '">' + n + '</span>' + (s != null ? '<span class="s">' + s + '</span>' : '') + '</div>'; }
 function bars(values, opts) {
   opts = opts || {};
@@ -357,11 +397,15 @@ function vHome() {
   o += '<div class="big" style="font-size:40px;line-height:1.1;margin:0 0 14px">' + M(inrC(H.nw)) + '</div>';
   // Change since yesterday's midnight log; the trend card below covers 7 days, 30 days and 12 months
   var d1 = H.deltas.find(function (x) { return /since/i.test(x.l); });
-  if (d1) o += '<div class="nwd"><span class="dp num ' + (d1.d >= 0 ? 'up' : 'dn') + '">' + (d1.d > 0 ? '▲ ' : d1.d < 0 ? '▼ ' : '') + inrC(Math.abs(d1.d)) + ' (' + pct(d1.base ? Math.abs(d1.d / d1.base) : 0, 2) + ') <i>since yesterday</i></span></div>';
+  var nc = H.nwCh && H.nwCh[per()];
+  if (nc) d1 = { d: H.nw - nc.v, base: nc.v, k: nc.k };
+  else if (per() !== 'd') d1 = null;
+  if (!d1 && per() !== 'd') o += '<div class="nwd"><span class="small">' + PER[per()] + ' fills in once the midnight log goes back ' + PERNEED[per()] + '</span></div>';
+  if (d1) o += '<div class="nwd"><span class="dp num ' + (d1.d >= 0 ? 'up' : 'dn') + '">' + (d1.d > 0 ? '▲ ' : d1.d < 0 ? '▼ ' : '') + inrC(Math.abs(d1.d)) + ' (' + pct(d1.base ? Math.abs(d1.d / d1.base) : 0, 2) + ') <i>' + sinceLab(d1.k) + '</i></span></div>';
   var ap = H.nw ? H.assets / H.nw : null, lp = H.nw ? H.liab / H.nw : null;
   o += '<div class="stats" style="grid-template-columns:repeat(2,minmax(0,1fr));padding-top:12px;border-top:1px solid var(--line)">' + stat('Assets', M(inrC(H.assets)) + ' <span style="font-size:14px;font-weight:500;color:var(--mute)">' + pct(ap) + '</span>') + stat('Liabilities', M(inrC(H.liab)) + ' <span style="font-size:14px;font-weight:500;color:var(--mute)">' + pct(lp) + '</span>') + '</div></section>';
   // Net worth trend: one value a day from the midnight log, or the value at each month end
-  var SR = H.series || [], R = S.nwRange || 'w', byK = {}; SR.forEach(function (x) { byK[x.k] = x.nw; });
+  var SR = H.series || [], R = S.nwRange || { d: 'w', w: 'w', m: 'm', y: 'y' }[per()], byK = {}; SR.forEach(function (x) { byK[x.k] = x.nw; });
   var seg = '<div class="seg" role="group" aria-label="Period" style="width:168px">' + [['w', '7D'], ['m', '30D'], ['y', '12M']].map(function (x) { return '<button type="button" class="' + (R === x[0] ? 'on' : '') + '" aria-pressed="' + (R === x[0]) + '" data-act="nwrange" data-v="' + x[0] + '">' + x[1] + '</button>'; }).join('') + '</div>';
   o += '<section class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding-bottom:10px"><h2 class="ttl">Net worth trend</h2>' + seg + '</div>';
   var keys = [], labels = [], vals = [];
@@ -382,21 +426,54 @@ function vHome() {
     o += '<p class="note">' + (R === 'y' ? 'Each point is net worth at the last log of the month; this month is today\'s value.' : 'Each point is net worth logged at midnight; today is the live value.') + '</p>';
   } else o += '<p class="note" style="margin:0">Fills in from the midnight log. Two ' + (R === 'y' ? 'month ends' : 'days') + ' are needed for a line.</p>';
   o += '</section>';
-  // Markets
+  // Markets: grouped, with a period switch. 1D is against the last close, or the last close where the value was different.
   if (H.markets.length) {
-    o += '<section class="card"><h2 class="ttl">Markets</h2><div class="lead">' + (H.marketsAgainst ? 'Change against the ' + dayShort(H.marketsAgainst) + ' close' : 'Day change') + '</div>';
-    o += '<div class="grid3" style="padding-bottom:6px;border-bottom:1px solid var(--line)"><span></span><span class="th" style="text-align:right">Level</span><span class="th" style="text-align:right">Since close</span></div>';
-    H.markets.forEach(function (m) {
+    var MR = per();
+    var refK = null;
+    H.markets.some(function (m) { var c = m.ch && m.ch[MR]; if (c && !c.held) { refK = c.k; return true; } return false; });
+    o += '<section class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding-bottom:10px"><h2 class="ttl">Markets</h2><span class="small">' + PER[MR] + '</span></div>';
+    o += '<div class="lead" style="margin-top:0">' + (refK ? 'Change against the ' + dayShort(refK) + ' close' : MR === 'd' ? (H.marketsAgainst ? 'Change against the ' + dayShort(H.marketsAgainst) + ' close' : 'Day change') : PER[MR] + ' fills in once the midnight log goes back ' + PERNEED[MR]) + '</div>';
+    o += '<div class="grid3" style="padding-bottom:6px;border-bottom:1px solid var(--line)"><span></span><span class="th" style="text-align:right">Level</span><span class="th" style="text-align:right">Change</span></div>';
+    var mrow = function (m) {
       var lvl = m.kind === 'pct' ? pct(m.val, 2) : m.kind === 'inr' ? inr(m.val) : m.kind === 'fx' ? '₹' + m.val.toFixed(2) : m.kind === 'usd' ? '$' + m.val.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : m.val.toLocaleString('en-IN', { maximumFractionDigits: 2 });
-      o += '<div class="grid3" style="padding:8px 0;border-bottom:1px solid var(--line);font-size:14px"><span style="display:flex;align-items:center;gap:8px;min-width:0">' + mktBadge(m.label) + '<span>' + esc(m.label) + '</span></span><span class="num" style="text-align:right">' + lvl + '</span>' +
-        (m.pct != null ? '<span class="num ' + cls(m.pct) + '" style="text-align:right;font-weight:600">' + pct(m.pct, 2, true) + '</span>' : '<span class="small" style="text-align:right">' + (m.asOf ? 'as of ' + dayShort(m.asOf) : '') + '</span>') + '</div>';
+      // Currencies and crude: a rise is bad news (the rupee weaker, oil dearer), so up is red and down is green
+      var inv = m.kind === 'fx' || /crude/i.test(m.label), c = m.ch && m.ch[MR], p = null, since = '';
+      if (m.kind !== 'pct') {
+        if (c && c.v) { p = (m.val - c.v) / Math.abs(c.v); if (c.held) since = 'Since ' + dayShort(c.k); }
+        else if (MR === 'd' && m.pct != null) p = m.pct;
+      }
+      var right = m.kind === 'pct' ? '<span class="small" style="text-align:right">' + (m.asOf ? 'as of ' + dayShort(m.asOf) : '') + '</span>'
+        : p != null ? '<span style="display:flex;flex-direction:column;align-items:flex-end;gap:1px"><span class="num ' + cls(inv ? -p : p) + '" style="font-weight:600">' + pct(p, 2, true) + '</span>' + (since ? '<span class="small">' + since + '</span>' : '') + '</span>'
+        : '<span class="small" style="text-align:right">—</span>';
+      return '<div class="grid3" style="padding:8px 0;border-bottom:1px solid var(--line);font-size:14px"><span style="display:flex;align-items:center;gap:8px;min-width:0">' + mktBadge(m.label) + '<span>' + esc(m.label) + '</span></span><span class="num" style="text-align:right">' + lvl + '</span>' + right + '</div>';
+    };
+    var MG = [['Indices', function (m) { return m.kind === 'idx'; }], ['Currencies', function (m) { return m.kind === 'fx'; }], ['Commodities', function (m) { return m.kind === 'inr' || m.kind === 'usd'; }], ['Rates', function (m) { return m.kind === 'pct'; }]], placed = [];
+    MG.forEach(function (g) {
+      var rows = H.markets.filter(function (m) { return placed.indexOf(m) < 0 && g[1](m); });
+      if (!rows.length) return;
+      placed = placed.concat(rows);
+      o += '<p class="sh mgrp">' + g[0] + '</p>' + rows.map(mrow).join('');
     });
+    var rest = H.markets.filter(function (m) { return placed.indexOf(m) < 0; });
+    if (rest.length) o += '<p class="sh mgrp">Other</p>' + rest.map(mrow).join('');
+    if (H.markets.some(function (m) { return m.kind === 'fx' || /crude/i.test(m.label); })) o += '<p class="note">For currencies and crude, a rise shows red: the rupee is weaker or oil dearer.</p>';
     o += '</section>';
   }
   // Movers
-  if (H.movers.length) {
-    o += '<section class="card"><h2 class="ttl">Top ' + H.movers.length + ' movers</h2><div class="lead">Each holding now against the ' + dayShort(H.lastClose) + ' close. Net worth moved ' + pct(H.moveShare, 2, true) + ', so ' + H.shown + ' are shown.</div>';
-    H.movers.forEach(function (x) {
+  var MV = H.movers, mShare = H.moveShare, mK = H.lastClose, mN = H.shown;
+  if (per() !== 'd') {
+    var nk = H.nwCh && H.nwCh[per()]; MV = [];
+    if (nk) {
+      mShare = nk.v ? (H.nw - nk.v) / Math.abs(nk.v) : 0; mK = nk.k;
+      var rule = (H.moverRule || [[0.0025, 3], [0.01, 5], [null, 10]]).find(function (r) { return r[0] == null || Math.abs(mShare) < r[0]; });
+      mN = rule ? rule[1] : 10;
+      MV = Object.keys(D.holdings || {}).map(function (id) { var h = D.holdings[id], c = h.excl ? null : chg(h.val, h.ch); return c && Math.abs(c.d) >= 1 ? { id: id, name: h.name, cls: h.cls, d: c.d, p: c.p } : null; })
+        .filter(Boolean).sort(function (a, b) { return Math.abs(b.d) - Math.abs(a.d); }).slice(0, mN);
+    }
+  }
+  if (MV.length) {
+    o += '<section class="card"><h2 class="ttl">Top ' + MV.length + ' movers</h2><div class="lead">Each holding now against the ' + dayShort(mK) + ' close. Net worth moved ' + pct(mShare, 2, true) + ', so ' + mN + ' are shown.</div>';
+    MV.forEach(function (x) {
       o += '<button type="button" class="rowbtn" data-act="holding" data-v="' + esc(x.id) + '"><span class="rl"><span>' + esc(x.name) + '</span><span class="sub">' + esc(x.cls) + '</span></span><span class="num ' + cls(x.d) + '" style="font-weight:600">' + (inr(x.d, true)) + ' <span style="font-weight:400">(' + pct(x.p, 2, true) + ')</span></span></button>';
     });
     o += '</section>';
@@ -416,10 +493,10 @@ function vIncome() {
     o += '<div class="legend"><span><span class="sw" style="background:var(--acc)"></span>Actual</span><span><span class="sw" style="background:var(--proj);border:1px dashed var(--projb)"></span>Estimated from the ' + FYM[last] + ' payslip</span></div>';
     var peak = I.monthTot.slice(0, last + 1).reduce(function (a, v, j) { return v > I.monthTot[a] ? j : a; }, 0);
     o += '<p class="note">' + FYM[peak] + ' is the highest month so far at ' + inrC(I.monthTot[peak]) + '.</p></section>';
-    o += '<section class="card" style="padding-bottom:12px"><h2 class="ttl">By source · ' + FYM[last] + '</h2><div style="display:grid;grid-template-columns:minmax(0,1fr) auto 62px 16px;gap:8px;padding:10px 0 6px;border-bottom:1px solid var(--line)"><span class="th">Source</span><span class="th" style="text-align:right">Amount</span><span class="th" style="text-align:right">vs ' + FYM[Math.max(0, last - 1)] + '</span><span></span></div>';
+    o += '<section class="card" style="padding-bottom:12px"><h2 class="ttl">By source · ' + FYM[last] + '</h2><div style="display:grid;grid-template-columns:24px minmax(0,1fr) auto 62px 16px;gap:8px;padding:10px 0 6px;border-bottom:1px solid var(--line)"><span></span><span class="th">Source</span><span class="th" style="text-align:right">Amount</span><span class="th" style="text-align:right">vs ' + FYM[Math.max(0, last - 1)] + '</span><span></span></div>';
     I.sources.forEach(function (s, i) {
       var a = s.monthly ? s.m[last] : s.fy, p = s.monthly && last > 0 && s.m[last - 1] ? (s.m[last] - s.m[last - 1]) / s.m[last - 1] : null;
-      o += '<button type="button" class="rowbtn" data-act="' + (s.id === 'salary' ? 'page' : 'source') + '" data-v="' + (s.id === 'salary' ? 'payslips' : esc(s.id)) + '" style="display:grid;grid-template-columns:minmax(0,1fr) auto 62px 16px;gap:8px"><span>' + esc(s.n) + (s.monthly ? '' : '<span class="small"> · FY</span>') + '</span><span class="num" style="text-align:right;font-weight:700">' + inr(a) + '</span><span class="num ' + cls(p) + '" style="text-align:right;font-weight:600">' + (p == null ? '—' : pct(p, 1, true)) + '</span><span class="ms chev" style="font-size:16px">chevron_right</span></button>';
+      o += '<button type="button" class="rowbtn" data-act="' + (s.id === 'salary' ? 'page' : 'source') + '" data-v="' + (s.id === 'salary' ? 'payslips' : esc(s.id)) + '" style="display:grid;grid-template-columns:24px minmax(0,1fr) auto 62px 16px;gap:8px">' + lico(incIcon(s.id)) + '<span>' + esc(s.n) + (s.monthly ? '' : '<span class="small"> · FY</span>') + '</span><span class="num" style="text-align:right;font-weight:700">' + inr(a) + '</span><span class="num ' + cls(p) + '" style="text-align:right;font-weight:600">' + (p == null ? '—' : pct(p, 1, true)) + '</span><span class="ms chev" style="font-size:16px">chevron_right</span></button>';
     });
     o += '<p class="note" style="font-size:12px">Week-on-week appears only for sources logged weekly. None are.</p></section>';
   }
@@ -586,11 +663,11 @@ function vSpend() {
     o += '<section class="card" style="padding-bottom:8px"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding-bottom:10px"><h2 class="ttl">Categories</h2><div class="seg" role="group" aria-label="Period" style="width:150px"><button type="button" class="' + (!yr ? 'on' : '') + '" aria-pressed="' + !yr + '" data-act="spendview" data-v="m">' + esc(X.month) + '</button><button type="button" class="' + (yr ? 'on' : '') + '" aria-pressed="' + yr + '" data-act="spendview" data-v="y">Year</button></div></div>';
     // Column headings sit over the numbers they name: the category on the left, the two figures right-aligned in fixed columns
     var CG = 'display:grid;grid-template-columns:minmax(0,1fr) 84px 64px;gap:8px;align-items:baseline;width:100%';
-    o += '<div class="th" style="' + CG + ';padding:4px 0 6px;border-bottom:1px solid var(--line)"><span>Category</span><span style="text-align:right">' + (yr ? esc(X.fy) : 'So far') + '</span><span style="text-align:right">' + (yr ? 'Share' : 'Usual') + '</span></div>';
+    o += '<div class="th" style="' + CG + ';padding:4px 0 6px;border-bottom:1px solid var(--line)"><span style="padding-left:34px">Category</span><span style="text-align:right">' + (yr ? esc(X.fy) : 'So far') + '</span><span style="text-align:right">' + (yr ? 'Share' : 'Usual') + '</span></div>';
     var mx = Math.max.apply(null, cats.map(function (c) { return yr ? c.year : c.act; }).concat([1]));
     cats.forEach(function (c) {
       var i = X.cats.indexOf(c), val = yr ? c.year : c.act;
-      o += '<button type="button" class="rowbtn" data-act="cat" data-v="' + i + '" style="flex-direction:column;align-items:stretch;gap:6px"><span style="' + CG + '"><span>' + esc(c.k) + '</span><b class="num" style="text-align:right">' + inrC(val) + '</b><span class="num mute" style="text-align:right">' + (yr ? pct(tot ? val / tot : 0, 0) : inrC(c.usual)) + '</span></span><span class="trk"' + (!yr && c.usual ? ' style="background:' + paceCol(c.act / c.usual)[0] + '"' : '') + '><span class="fil" style="width:' + (val / mx * 100) + '%' + (!yr && c.usual ? ';background:' + paceCol(c.act / c.usual)[1] : '') + '"></span></span></button>';
+      o += '<button type="button" class="rowbtn" data-act="cat" data-v="' + i + '" style="flex-direction:column;align-items:stretch;gap:6px"><span style="' + CG + ';align-items:center"><span style="display:flex;align-items:center;gap:10px;min-width:0">' + lico(catIcon(c.k)) + '<span>' + esc(c.k) + '</span></span><b class="num" style="text-align:right">' + inrC(val) + '</b><span class="num mute" style="text-align:right">' + (yr ? pct(tot ? val / tot : 0, 0) : inrC(c.usual)) + '</span></span><span class="trk"' + (!yr && c.usual ? ' style="background:' + paceCol(c.act / c.usual)[0] + '"' : '') + '><span class="fil" style="width:' + (val / mx * 100) + '%' + (!yr && c.usual ? ';background:' + paceCol(c.act / c.usual)[1] : '') + '"></span></span></button>';
     });
     if (yr) o += '<p class="note" style="font-size:12px">Year: all 12 months as filled in, including months still to come.</p>';
     o += '</section>';
@@ -608,11 +685,11 @@ function vSpend() {
   if (R) {
     o += '<section class="card"><div style="display:flex;justify-content:space-between;align-items:baseline;padding-bottom:6px"><h2 class="ttl">Rewards and balances</h2><b class="num" style="font-size:13px">' + inrC(R.total) + '</b></div>';
     if (R.programmes.length) o += '<p class="sh" style="margin:6px 0 0">Points, in rupees</p>';
-    R.programmes.forEach(function (p, i) { o += '<button type="button" class="rowbtn" data-act="reward" data-v="' + i + '"><span class="rl"><span>' + esc(p.n) + ' points</span><span class="sub">' + grp(p.pts) + ' points available</span></span><span class="rr"><b class="num">' + inrC(p.val) + '</b><span class="ms chev">chevron_right</span></span></button>'; });
+    R.programmes.forEach(function (p, i) { o += '<button type="button" class="rowbtn" data-act="reward" data-v="' + i + '">' + lico('stars') + '<span class="rl"><span>' + esc(p.n) + ' points</span><span class="sub">' + grp(p.pts) + ' points available</span></span><span class="rr"><b class="num">' + inrC(p.val) + '</b><span class="ms chev">chevron_right</span></span></button>'; });
     if (R.balances.length) o += '<p class="sh" style="margin:12px 0 0">Vouchers and wallets</p>';
-    R.balances.forEach(function (b) { o += '<div class="row"><span class="rl"><span>' + esc(b.n) + '</span><span class="sub">' + esc(b.sub) + (b.exp ? (b.lapsed ? ' · lapsed ' + day(b.exp) : ' · expires ' + day(b.exp)) : '') + '</span></span><b class="num ' + (b.lapsed ? 'mute' : '') + '"' + (b.lapsed ? ' style="text-decoration:line-through"' : '') + '>' + inrC(b.val) + '</b></div>'; });
+    R.balances.forEach(function (b) { o += '<div class="row">' + lico(/wallet|pay balance/i.test(b.sub) ? 'account_balance_wallet' : 'card_giftcard') + '<span class="rl"><span>' + esc(b.n) + '</span><span class="sub">' + esc(b.sub) + (b.exp ? (b.lapsed ? ' · lapsed ' + day(b.exp) : ' · expires ' + day(b.exp)) : '') + '</span></span><b class="num ' + (b.lapsed ? 'mute' : '') + '"' + (b.lapsed ? ' style="text-decoration:line-through"' : '') + '>' + inrC(b.val) + '</b></div>'; });
     if (R.months.length) {
-      o += '<div style="padding-top:10px;border-top:1px solid var(--line);margin-top:4px"><p class="sh" style="margin-bottom:6px">Expiring · earliest 3 months</p><div class="stats">' + R.months.map(function (m) { return '<div style="display:flex;flex-direction:column;gap:2px;padding:10px 12px;border-radius:6px;background:var(--amberbg);color:var(--amber);min-width:0"><span style="font-size:12px;font-weight:700">' + esc(m.m) + '</span><span class="num" style="font-size:15px;font-weight:800">' + inrC(m.val) + '</span><span style="font-size:11px">' + esc((function () { var g = {}; m.items.forEach(function (x) { g[x.n] = g[x.n] || { pts: 0, has: false }; if (x.pts) { g[x.n].pts += x.pts; g[x.n].has = true; } }); return Object.keys(g).map(function (k) { return k + (g[k].has ? ' ' + grp(g[k].pts) + ' pts' : ''); }).join(', '); })()) + '</span></div>'; }).join('') + '</div>';
+      o += '<div style="padding-top:12px"><p class="sh" style="margin-bottom:6px">Expiring · earliest 3 months</p><div class="stats">' + R.months.map(function (m) { return '<div style="display:flex;flex-direction:column;gap:2px;padding:10px 12px;border-radius:6px;background:var(--amberbg);color:var(--amber);min-width:0"><span style="font-size:12px;font-weight:700">' + esc(m.m) + '</span><span class="num" style="font-size:15px;font-weight:800">' + inrC(m.val) + '</span><span style="font-size:11px">' + esc((function () { var g = {}; m.items.forEach(function (x) { g[x.n] = g[x.n] || { pts: 0, has: false }; if (x.pts) { g[x.n].pts += x.pts; g[x.n].has = true; } }); return Object.keys(g).map(function (k) { return k + (g[k].has ? ' ' + grp(g[k].pts) + ' pts' : ''); }).join(', '); })()) + '</span></div>'; }).join('') + '</div>';
       var first = R.months[0]; o += '<p class="note">' + inrC(first.val) + ' lapses first, in ' + esc(first.m) + '.</p></div>';
     }
     o += '</section>';
@@ -646,7 +723,7 @@ function paceCol(r) { return r < 0.9 ? ['var(--posbg)', 'var(--posb)'] : r <= 1 
 function tagPaid(k) { return tag('Paid ' + day(k), 'done'); }
 // A row: name and plan on the left with tags beneath, the amount on the right
 function subRow(it, amt, under, tags) {
-  return '<button type="button" class="rowbtn" data-act="sub" data-v="' + esc(it.id) + '" style="align-items:flex-start;gap:10px"><span class="rl" style="gap:2px"><span style="font-weight:600">' + esc(it.name) + '</span>' + (it.plan ? '<span class="sub">' + esc(it.plan) + '</span>' : '') +
+  return '<button type="button" class="rowbtn" data-act="sub" data-v="' + esc(it.id) + '" style="align-items:flex-start;gap:10px">' + lico(subIcon(it)) + '<span class="rl" style="gap:2px"><span style="font-weight:600">' + esc(it.name) + '</span>' + (it.plan ? '<span class="sub">' + esc(it.plan) + '</span>' : '') +
     '<span style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px">' + tags + '</span></span><span class="rr" style="align-items:flex-start;padding-top:1px"><span style="display:flex;flex-direction:column;align-items:flex-end"><b class="num">' + amt + '</b>' + (under ? '<span class="mute num" style="font-size:11px">' + under + '</span>' : '') + '</span><span class="ms chev">chevron_right</span></span></button>';
 }
 // Spend tab: only what is still to be paid. Gifts and one-off payments show only when the next falls in this financial year.
@@ -785,7 +862,8 @@ function vInvest() {
   var V = D.invest, o = header('Invest') + '<main>';
   if (!V) return o + '</main>';
   o += '<section class="card"><h2 class="ttl" style="margin-bottom:8px">Total assets</h2><div class="big" style="font-size:30px">' + (inrC(V.total)) + '</div>';
-  o += '<div class="stats" style="padding-top:10px;margin-top:10px;border-top:1px solid var(--line)">' + stat('Since last close', V.d == null ? '—' : inrC(V.d, true), null, cls(V.d)) + (V.port ? stat('Gain, market', inrC(V.port.gain, true), 'on ' + inrC(V.port.invested), cls(V.port.gain)) + stat('Return', pct(V.port.ret), 'gain ÷ invested') : '') + '</div></section>';
+  o += '<div class="stats" style="padding-top:10px;margin-top:10px;border-top:1px solid var(--line)">' + (V.port ? stat('Gain, market', inrC(V.port.gain, true), 'on ' + inrC(V.port.invested), cls(V.port.gain)) + stat('Return', pct(V.port.ret), 'gain ÷ invested') : '') +
+    (function () { var c = chg(V.total, V.ch); return c ? stat(cap(sinceLab(c.k)), inrC(c.d, true), '<span class="' + cls(c.d) + '">' + pct(c.p, 2, true) + '</span>', cls(c.d)) : stat(PER[per()], '—', 'not logged yet'); })() + '</div></section>';
   var VIEWS = [['fn', 'Purpose'], ['cls', 'Asset class'], ['liq', 'Liquidity'], ['cust', 'Custodian']], rows = V.alloc[S.alloc] || [];
   o += '<section class="card"><h2 class="ttl" style="margin-bottom:12px">Allocation</h2><div class="seg" role="group" aria-label="Allocation view">' + VIEWS.map(function (x) { return '<button type="button" class="' + (S.alloc === x[0] ? 'on' : '') + '" aria-pressed="' + (S.alloc === x[0]) + '" data-act="alloc" data-v="' + x[0] + '">' + x[1] + '</button>'; }).join('') + '</div><div style="margin-top:10px">';
   rows.forEach(function (r) { o += '<div style="padding:6px 0"><div style="display:flex;justify-content:space-between;gap:10px;font-size:13px"><span>' + esc(r.k) + '</span><span class="num"><b>' + (inrC(r.v)) + '</b> <span class="mute">· ' + pct(r.p) + '</span></span></div><span class="trk" style="margin-top:4px"><span class="fil" style="width:' + (r.p * 100) + '%"></span></span></div>'; });
@@ -798,13 +876,14 @@ function vInvest() {
     o += '<p class="note" style="padding-top:8px;border-top:1px solid var(--line)">' + line + '</p>';
   }
   o += '</div></section>';
-  o += '<section class="card" style="padding-bottom:6px"><div style="display:flex;justify-content:space-between;align-items:baseline;padding-bottom:6px"><h2 class="ttl">By type</h2><span class="small">Value · since close</span></div>';
+  o += '<section class="card" style="padding-bottom:6px"><div style="display:flex;justify-content:space-between;align-items:baseline;padding-bottom:6px"><h2 class="ttl">By type</h2><span class="small">Value · ' + (V.ch && V.ch[per()] ? sinceLab(V.ch[per()].k) : PER[per()]) + '</span></div>';
   V.types.forEach(function (t) {
     var open = S.openType === t.t;
-    o += '<button type="button" class="rowbtn" aria-expanded="' + open + '" data-act="type" data-v="' + esc(t.t) + '"><span class="rl"><b>' + esc(t.t) + '</b><span class="sub">' + t.n + (t.n === 1 ? ' holding' : ' holdings') + (t.nx ? ' · ' + t.nx + ' tracked only' : '') + '</span></span><span class="rr"><span class="rl" style="align-items:flex-end"><b class="num">' + (inrC(t.val)) + '</b><span class="num ' + cls(t.d) + '" style="font-size:12px;font-weight:600">' + (t.d == null || Math.abs(t.d) < 1 ? '—' : inrC(t.d, true)) + '</span></span><span class="ms chev" style="font-size:20px">' + (open ? 'expand_less' : 'expand_more') + '</span></span></button>';
+    if (per() !== 'd') { var any = false, sm = 0; t.holdings.forEach(function (h) { var H2 = !h.excl && D.holdings[h.id], c = H2 ? chg(H2.val, H2.ch) : null; if (c) { sm += c.d; any = true; } }); t = Object.assign({}, t, { d: any ? sm : null }); }
+    o += '<button type="button" class="rowbtn" aria-expanded="' + open + '" data-act="type" data-v="' + esc(t.t) + '">' + lico(typeIcon(t.t)) + '<span class="rl"><b>' + esc(t.t) + '</b><span class="sub">' + t.n + (t.n === 1 ? ' holding' : ' holdings') + (t.nx ? ' · ' + t.nx + ' tracked only' : '') + '</span></span><span class="rr"><span class="rl" style="align-items:flex-end"><b class="num">' + (inrC(t.val)) + '</b><span class="num ' + cls(t.d) + '" style="font-size:12px;font-weight:600">' + (t.d == null || Math.abs(t.d) < 1 ? '—' : inrC(t.d, true)) + '</span></span><span class="ms chev" style="font-size:20px">' + (open ? 'expand_less' : 'expand_more') + '</span></span></button>';
     if (open) {
       o += '<div style="display:flex;flex-direction:column;margin:0 0 8px;padding:4px 12px;border-radius:6px;background:var(--chip)">';
-      t.holdings.forEach(function (h) { o += '<button type="button" class="rowbtn" data-act="holding" data-v="' + esc(h.id) + '" style="min-height:44px;font-size:13px"><span class="rl"><span>' + esc(h.name) + (h.excl ? ' <span class="pill m" style="font-size:11px;padding:1px 6px">Not in net worth</span>' : '') + '</span><span class="sub" style="font-size:11px">' + esc([h.veh, h.cust].filter(Boolean).join(' · ')) + (h.xirr ? ' · XIRR ' + xirr(h.xirr) : '') + '</span></span><span class="rr"><b class="num' + (h.excl ? ' mute' : '') + '">' + (h.val == null ? '—' : (inrC(h.val))) + '</b><span class="ms chev">chevron_right</span></span></button>'; });
+      t.holdings.forEach(function (h) { o += '<button type="button" class="rowbtn" data-act="holding" data-v="' + esc(h.id) + '" style="min-height:44px;font-size:13px">' + lico(holdIcon(D.holdings[h.id] || h), 18) + '<span class="rl"><span>' + esc(h.name) + (h.excl ? ' <span class="pill m" style="font-size:11px;padding:1px 6px">Not in net worth</span>' : '') + '</span><span class="sub" style="font-size:11px">' + esc([h.veh, h.cust].filter(Boolean).join(' · ')) + (h.xirr ? ' · XIRR ' + xirr(h.xirr) : '') + '</span></span><span class="rr"><b class="num' + (h.excl ? ' mute' : '') + '">' + (h.val == null ? '—' : (inrC(h.val))) + '</b><span class="ms chev">chevron_right</span></span></button>'; });
       if (t.t === 'EPF' && D.epf && D.epf.split.length) o += epfSplit();
       o += '</div>';
     }
@@ -819,7 +898,7 @@ function vHolding() {
   o += '<div style="display:flex;flex-direction:column;gap:6px;padding:0 4px"><h1>' + esc(h.name) + '</h1><div style="display:flex;gap:6px;flex-wrap:wrap">' + [h.cls, h.cat, h.veh].filter(Boolean).map(function (c) { return '<span class="chip">' + esc(c) + '</span>'; }).join('') + (h.excl ? '<span class="pill a">Not in net worth</span>' : '') + '</div>';
   var inv0 = h.lots ? h.lots.invested : h.cost && h.cost.invested ? h.cost.invested : null, g0 = inv0 != null && h.val != null ? h.val - inv0 : null;
   o += '<div style="display:flex;flex-direction:column;gap:4px;padding-top:4px"><span class="big" style="font-size:30px">' + (h.val == null ? '—' : inrC(h.val)) + '</span><span class="num" style="font-size:14px;font-weight:600;color:var(--mute)">' +
-    [g0 != null ? 'Gain <span class="' + cls(g0) + '">' + inrC(g0, true) + ' (' + pct(inv0 ? g0 / inv0 : 0, 1, true) + ')</span>' : '', h.xirr ? 'XIRR <span style="color:var(--ink)">' + xirr(h.xirr) + '</span>' : ''].filter(Boolean).join(' · ') + '</span></div></div>';
+    [g0 != null ? 'Gain <span class="' + cls(g0) + '">' + inrC(g0, true) + ' (' + pct(inv0 ? g0 / inv0 : 0, 1, true) + ')</span>' : '', h.xirr ? 'XIRR <span style="color:var(--ink)">' + xirr(h.xirr) + '</span>' : ''].filter(Boolean).join(' · ') + '</span>' + (h.excl ? '' : (function () { var c = chg(h.val, h.ch); return '<span class="num" style="font-size:14px;font-weight:600;color:var(--mute)">' + (c ? cap(sinceLab(c.k)) + ' <span class="' + cls(c.d) + '">' + M((c.d > 0 ? '+' : '') + inrK(c.d)) + ' (' + pct(c.p, 2, true) + ')</span>' : PER[per()] + ' not logged yet') + '</span>'; })()) + '</div></div>';
   if (h.excl) o += '<div class="box a" style="margin:0">Tracked here only. Its value is left out of net worth, total assets and every other figure in the app.' + (h.val == null ? ' The sheet\'s value for it could not be read (row ' + h.row + ').' : '') + '</div>';
   var step = 0, S2 = function (t, right) { step++; return '<div style="display:flex;justify-content:space-between;align-items:center"><h2 class="hd"><span class="step">' + 'ABCDEF'[step - 1] + '</span>' + t + '</h2>' + (right || '') + '</div>'; };
   var tax = typeof h.taxation === 'number' ? 'Equity rates' : h.taxation;
@@ -1148,7 +1227,7 @@ function vSearch() {
     var gs = hits.filter(function (h) { return h.r[0] === g; }).slice(0, 12);
     if (!gs.length) return;
     o += '<section class="card" style="padding:16px 18px 4px"><div style="display:flex;justify-content:space-between;align-items:baseline"><h2 class="ttl">' + g + '</h2><span class="small">' + gs.length + (gs.length === 1 ? ' result' : ' results') + '</span></div>';
-    gs.forEach(function (h) { var t = h.r[4]; o += '<button type="button" class="rowbtn" data-act="go" data-v=\'' + esc(JSON.stringify(t)) + '\'><span class="rl"><span>' + esc(h.r[1]) + '</span><span class="sub" style="display:flex;gap:6px;align-items:center"><span class="tag ' + (h.ex ? 'ex' : 'cl') + '">' + (h.ex ? 'Exact' : 'Close') + '</span>' + esc(h.r[2]) + '</span></span><b class="num">' + h.r[3] + '</b></button>'; });
+    gs.forEach(function (h) { var t = h.r[4]; o += '<button type="button" class="rowbtn" data-act="go" data-v=\'' + esc(JSON.stringify(t)) + '\'>' + lico(resIcon(h.r)) + '<span class="rl"><span>' + esc(h.r[1]) + '</span><span class="sub" style="display:flex;gap:6px;align-items:center"><span class="tag ' + (h.ex ? 'ex' : 'cl') + '">' + (h.ex ? 'Exact' : 'Close') + '</span>' + esc(h.r[2]) + '</span></span><b class="num">' + h.r[3] + '</b></button>'; });
     o += '</section>';
   });
   return o + '</main>';
@@ -1371,6 +1450,7 @@ document.addEventListener('change', function (ev) {
   if (c === 'taxfy') S.taxFy = Number(el.value);
   if (c === 'payfy') { S.payFy = Number(el.value); S.payMonth = null; }
   if (c === 'subfy') S.subFy = Number(el.value);
+  if (c === 'per') { S.per = el.value; S.nwRange = null; }   // the trend chart follows the period until its own switch is used
   render();
 });
 document.addEventListener('input', function (ev) {
