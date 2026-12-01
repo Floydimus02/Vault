@@ -456,7 +456,6 @@ function vHome() {
     });
     var rest = H.markets.filter(function (m) { return placed.indexOf(m) < 0; });
     if (rest.length) o += '<p class="sh mgrp">Other</p>' + rest.map(mrow).join('');
-    if (H.markets.some(function (m) { return m.kind === 'fx' || /crude/i.test(m.label); })) o += '<p class="note">For currencies and crude, a rise shows red: the rupee is weaker or oil dearer.</p>';
     o += '</section>';
   }
   // Movers
@@ -512,10 +511,11 @@ function vTax() {
     o += '<div class="stats">' + stat('Liability, est.', inrC(T.liab), (T.regime === 'old' ? 'Old' : 'New') + ' · ' + pct(T.liab / T.grossInc) + ' of income') + stat('Paid so far', inrC(T.paid), 'TDS ' + inrC(T.tds) + (T.adv ? ' · advance ' + inrC(T.adv) : '')) + stat(T.balance >= 0 ? 'Balance' : 'Overpaid', inrC(Math.abs(T.balance)), T.balance >= 0 ? 'still to pay' : 'refund due') + '</div>';
     var other = T.regime === 'old' ? T.newTax : T.oldTax, save = other - T.liab;
     o += '<div style="height:14px"></div><p class="sh">Regime comparison</p>';
-    o += '<div class="row"><span>' + (T.regime === 'old' ? 'Old' : 'New') + ' regime, yours</span><b class="num">' + inr(T.liab) + '</b></div>';
-    o += '<div class="row"><span>' + (T.regime === 'old' ? 'New' : 'Old') + ' regime would be</span><span class="num">' + inr(other) + ' <span class="' + (save >= 0 ? 'pos' : 'neg') + '">(' + (save >= 0 ? 'yours saves ' + inr(save) : 'it saves ' + inr(-save)) + ')</span></span></div>';
-    if (save >= 0 && T.regime === 'new') o += '<p class="note" style="margin-top:8px">The old regime needs ' + inrC(save / T.marginal) + ' more deductions to match.</p>';
-    else if (save < 0) o += '<p class="note" style="margin-top:8px">Switching regime saves ' + inrC(-save) + '.</p>';
+    // Two rows, amounts in one column: yours, then the other regime with the saving under its amount and what it would take on the left
+    var mine = T.regime === 'old' ? 'Old' : 'New', alt = T.regime === 'old' ? 'New' : 'Old';
+    var hint = save >= 0 ? (T.regime === 'new' && T.marginal ? 'Needs ' + inrC(save / T.marginal) + ' more deductions to match' : '') : 'Switching saves ' + inrC(-save);
+    o += '<div class="row"><span>' + mine + ' regime · yours</span><b class="num">' + inr(T.liab) + '</b></div>';
+    o += '<div class="row" style="align-items:flex-start;gap:12px"><span class="rl" style="flex:1;min-width:0"><span>' + alt + ' regime</span>' + (hint ? '<span class="sub">' + hint + '</span>' : '') + '</span><span class="rl" style="align-items:flex-end;flex:none"><span class="num">' + inr(other) + '</span><span class="num ' + (save >= 0 ? 'pos' : 'neg') + '" style="font-size:12px;font-weight:600">' + (save >= 0 ? 'Yours saves ' + inr(save) : 'Costs ' + inr(-save) + ' less') + '</span></span></div>';
     o += '<div style="height:16px"></div><p class="sh">Advance tax · on ' + inrC(T.netDue) + ' left after TDS</p>';
     if (!T.applies) o += '<p class="note pos" style="margin-top:6px">Below ₹10,000, so advance tax and its interest do not apply.</p>';
     else {
@@ -654,7 +654,7 @@ function vSpend() {
     o += '<span class="trk' + (vsAvg > 0 ? ' overtrk' : '') + '" style="height:8px;margin-top:12px" role="img" aria-label="Spend so far against the monthly average, with the month\'s estimate marked"><span class="fil ' + (vsAvg > 0 ? 'over' : '') + '" style="width:' + w + '%"></span><span class="tick" style="left:' + we + '%;height:14px"></span></span>';
     o += '<div style="display:flex;justify-content:space-between;font-size:12px;color:var(--mute);margin-top:6px"><span>Bar: so far against the monthly average</span><span>Tick: month estimate</span></div>';
     o += '<div class="stats" style="margin-top:14px;padding-top:12px;border-top:1px solid var(--line)">' +
-      stat(X.month + ', est.', inrC(X.estMonth), 'fixed ' + inrC(X.fixedNow) + ' + rest at pace') +
+      stat(X.month + ', est.', inrC(X.estMonth), 'fixed ' + inrC(X.fixedNow) + ' + rest as usual') +
       stat('Monthly average', inrC(X.monthAvg), esc(X.fy)) +
       stat('So far vs average', '<span class="' + (vsAvg > 0 ? 'neg' : 'pos') + '">' + inrC(vsAvg, true) + '</span>', pct(X.monthAvg ? vsAvg / X.monthAvg : 0, 1, true)) + '</div>';
     o += '<p class="note" style="padding-top:8px;border-top:1px solid var(--line)">' + esc(X.month) + ' has used ' + pct(X.monthAvg ? X.thisMonth / X.monthAvg : 0, 0) + ' of an average month with ' + pct(1 - X.pace, 0) + ' of the month to go. Year total ' + inrC(X.ytdPlanned) + ' includes fixed costs already filled in for later months.</p></section>';
