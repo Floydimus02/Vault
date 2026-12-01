@@ -462,17 +462,19 @@ function readPayouts_(ss, Y) {
   if (pc > 0) {
     const end = sc > 0 ? sc : H0.length, comps = [];
     for (let c = pc + 1; c < end; c++) if (H1[c]) comps.push({ c, name: H1[c] });
-    let date = null, at = {};
+    // A distribution counts in the year its quarter label names ("FY 26/27 - Q1"); without a label, the year it was paid
+    const thisFy = fyName_(Y), ofFy = (q, d) => { const m = /FY\s*'?(\d{2})\s*[\/-]\s*(\d{2})/i.exec(q || ''); return m ? 'FY ' + m[1] + '-' + m[2] === thisFy : inFy(d); };
+    let date = null, q = '', at = {};
     for (let r = 2; r < v.length; r++) {
       const label = str_(v[r][pc]);
-      if (/^per unit/i.test(label)) { date = v[r][pc - 1] instanceof Date ? v[r][pc - 1] : null; at = {}; }
+      if (/^per unit/i.test(label)) { date = v[r][pc - 1] instanceof Date ? v[r][pc - 1] : null; q = str_(v[r][pc - 2]); at = {}; }
       else if (/for your holding/i.test(label)) at.hold = r;
       else if (/^tds rate/i.test(label)) at.rate = r;
       else if (/^tds amount/i.test(label)) at.tds = r;
-      else if (/^net distribution/i.test(label) && inFy(date)) {
+      else if (/^net distribution/i.test(label) && date && ofFy(q, date)) {
         comps.forEach(({ c, name }) => {
           const n = num_(v[r][c]);
-          if (/^total$/i.test(name)) { if (!isNaN(n)) { reitNet += n; cash[mIdx(date)] += n; reitCash[mIdx(date)] += n; } return; }
+          if (/^total$/i.test(name)) { if (!isNaN(n)) { reitNet += n; if (inFy(date)) { cash[mIdx(date)] += n; reitCash[mIdx(date)] += n; } } return; }
           const gross = at.hold != null ? num_(v[at.hold][c]) : NaN, rate = at.rate != null ? num_(v[at.rate][c]) : NaN, tds = at.tds != null ? num_(v[at.tds][c]) : NaN;
           if (!isNaN(gross) && (/interest|other/i.test(name) || (/dividend/i.test(name) && rate > 0))) reitTax += gross;
           if (!isNaN(tds)) reitTds += tds;
@@ -1265,6 +1267,8 @@ function appPayoutLedger_(ss) {
   const v = findSheet_(ss, CONFIG.TABS.payouts).getDataRange().getValues();
   const H0 = v[0].map(str_), H1 = (v[1] || []).map(str_), out = { sgb: [], reit: [], div: [] };
   const fyOf = d => fyName_(d.getMonth() >= 3 ? d.getFullYear() : d.getFullYear() - 1);
+  // A REIT distribution belongs to the year in its quarter label ("FY 26/27 - Q1"), not the day it was paid
+  const fyOfQ = (q, d) => { const m = /FY\s*'?(\d{2})\s*[\/-]\s*(\d{2})/i.exec(q || ''); return m ? 'FY ' + m[1] + '-' + m[2] : fyOf(d); };
   // SGB coupons: one column per bond, dates in column A
   const qc = H0.findIndex(h => /^quarter$/i.test(h));
   for (let c = 1; c < (qc > 0 ? qc : 1); c++) {
@@ -1290,7 +1294,7 @@ function appPayoutLedger_(ss) {
         const parts = R.cols.filter(k => !/^total$/i.test(k.part)).map(k => ({ n: k.part, gross: num_(v[at.hold][k.c]) || 0, tds: at.tds != null ? num_(v[at.tds][k.c]) || 0 : 0, rate: at.rate != null ? num_(v[at.rate][k.c]) : NaN }))
           .filter(x => x.gross);
         const net = get(at.net, /^total$/i);
-        out.reit.push({ k: dayKey_(date.getTime()), fy: fyOf(date), q, what: R.name, gross: total, tds: sum_(parts.map(x => x.tds)), net: isNaN(net) ? total - sum_(parts.map(x => x.tds)) : net, parts });
+        out.reit.push({ k: dayKey_(date.getTime()), fy: fyOfQ(q, date), q, what: R.name, gross: total, tds: sum_(parts.map(x => x.tds)), net: isNaN(net) ? total - sum_(parts.map(x => x.tds)) : net, parts });
       });
     };
     for (let r = 2; r < v.length; r++) {
@@ -1425,22 +1429,28 @@ function appSpend_(X, loan, rewards, ss, now) {
   const monthTotAll = MON.map((_, j) => X.monthTot[j] || 0);
   const ytdPlanned = !isNaN(X.sheetTotal) ? X.sheetTotal : sum_(monthTotAll);
   const monthAvg = !isNaN(X.sheetAvg) ? X.sheetAvg : ytdPlanned / 12;
-  // Estimate for this month: rows already filled in for later months are fixed and count in full; the rest scale with the share of the month gone.
+  // Estimate for this month, row by row.
+  // Fixed: a row already filled in for later months counts at its amount this month, or its next planned amount if not entered yet.
+  // The rest: what is in so far, plus the row's usual month for the share of the month still to come.
+  // (Scaling the spend so far by the share of the month gone blew up early in a month: ₹20,000 on day 1 became ₹6.2 L.)
   const fixed = r => r.filled.some((f, j) => j > mi && f && r.m[j] > 0);
-  const fixedNow = sum_(X.rows.filter(fixed).map(r => r.m[mi])), varNow = sum_(X.rows.filter(r => !fixed(r)).map(r => r.m[mi]));
-  const estMonth = X.pace > 0 ? fixedNow + varNow / X.pace : X.thisMonth;
+  const prior = MON.map((_, j) => j).filter(j => j < mi && X.monthTot[j] > 0);
+  const usualOf = r => prior.length ? sum_(prior.map(j => r.m[j] || 0)) / prior.length : 0;
+  const planned = r => { if (r.m[mi] > 0) return r.m[mi]; for (let j = mi + 1; j < 12; j++) if (r.filled[j] && r.m[j] > 0) return r.m[j]; return 0; };
+  const fixedNow = sum_(X.rows.filter(fixed).map(planned)), varNow = sum_(X.rows.filter(r => !fixed(r)).map(r => r.m[mi] || 0));
+  const varRest = prior.length ? sum_(X.rows.filter(r => !fixed(r)).map(usualOf)) * (1 - X.pace) : varNow / Math.max(X.pace, 0.5) - varNow;
+  const estMonth = fixedNow + varNow + Math.max(0, varRest);
   const cats = {};
   X.rows.forEach(r => { (cats[r.cat] = cats[r.cat] || []).push(r); });
-  const prior = MON.map((_, j) => j).filter(j => j < mi && X.monthTot[j] > 0);
   const catList = Object.keys(cats).map(k => {
     const rs = cats[k], tot = j => sum_(rs.map(r => r.m[j]));
     const usual = prior.length ? sum_(prior.map(tot)) / prior.length : 0;
     return { k, act: tot(mi), year: sum_(MON.map((_, j) => tot(j))), ytd: sum_(MON.map((_, j) => j).filter(j => j <= mi).map(tot)), usual,
-      trend: MON.map((_, j) => j).filter(j => j <= mi).slice(-6).map(j => ({ m: MON[j], v: tot(j) })),
+      trend: MON.map((_, j) => j).filter(j => j <= mi).map(j => ({ m: MON[j], v: tot(j) })),   // April to this month
       items: rs.map(r => ({ n: r.item, v: r.m[mi], year: sum_(r.m), usual: prior.length ? sum_(prior.map(j => r.m[j])) / prior.length : 0, fixed: fixed(r) })).filter(x => x.v || x.year) };
   }).filter(c => c.act || c.year);
   return {
-    fy: X.fy, tab: X.tab, month: MON[mi], mi, day: X.day, dim: X.dim, pace: X.pace, thisMonth: X.thisMonth, estMonth, fixedNow, varNow,
+    fy: X.fy, tab: X.tab, month: MON[mi], mi, day: X.day, dim: X.dim, pace: X.pace, thisMonth: X.thisMonth, estMonth, fixedNow, varNow, varRest: Math.max(0, varRest),
     monthAvg, avgCell: X.avgCell, ytdPlanned, totalCell: X.totalCell, ytd: X.ytd, monthTot: monthTotAll,
     cats: catList, loan, rewards
   };
