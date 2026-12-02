@@ -115,6 +115,14 @@ nav.tabs button.on{background:var(--ink);color:var(--bg);font-weight:700}
 .tag.ex{background:var(--posbg);color:var(--pos)}.tag.cl{background:var(--amberbg);color:var(--amber)}
 .recent{display:flex;flex-wrap:wrap;gap:8px}
 .recent button{font-size:14px;font-weight:600;min-height:40px;padding:6px 14px;border:1px solid var(--line);border-radius:10px;background:var(--bg);cursor:pointer}
+.stale{display:flex;align-items:center;gap:8px;margin:-4px 4px 0;font-size:12px;color:var(--mute)}
+.stale .ms{font-size:16px}
+.stale button{margin-left:auto;border:0;background:none;color:var(--acc);font:inherit;font-weight:600;cursor:pointer;padding:6px 0}
+@keyframes spin{to{transform:rotate(360deg)}}
+.spin{animation:spin 1s linear infinite}
+@media (prefers-reduced-motion:reduce){.spin{animation:none}}
+.retry{margin-top:6px;min-height:44px;padding:0 20px;border:0;border-radius:12px;background:var(--acc);color:#fff;font:inherit;font-size:15px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;text-decoration:none}
+.retry.alt{margin-top:0;background:var(--well);color:var(--ink)}
 .center{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;height:100%;color:var(--mute);font-size:14px;text-align:center;padding:24px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 button.card{border:0}
@@ -131,6 +139,9 @@ button.card{border:0}
 /* Search: content sits on the bar, so suggestions stay in view above the keyboard */
 main.smain{overscroll-behavior:contain}
 main.smain>:first-child{margin-top:auto}
+main.smain.top>:first-child{margin-top:0}
+.sbar.top{border-top:0;border-bottom:1px solid var(--line);padding:8px 10px 12px}
+.app,main{overscroll-behavior:contain}
 @keyframes grow{from{transform:scaleX(.16);opacity:.3}to{transform:none;opacity:1}}
 @media (prefers-reduced-motion:reduce){.sbar .field.anim{animation:none}.sbar .ph{transition:none}}
 button.card.rowbtn{border-bottom:0}
@@ -243,7 +254,7 @@ nav.tabs button.on .ms{font-variation-settings:'wght' 500}
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><filter id="goo" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur in="SourceGraphic" stdDeviation="26" result="b"/><feColorMatrix in="b" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 28 -12" result="g"/><feComposite in="SourceGraphic" in2="g" operator="atop"/></filter></defs></svg>
-<div class="app" id="app"><div class="center"><div class="logo"><svg class="blob" viewBox="-60 -60 1144 1033" aria-hidden="true" focusable="false"><g filter="url(#goo)" style="fill:var(--acc)"><path d="M70 370C70 280 140 255 240 245C330 235 400 200 480 135C560 70 650 0 760 0C880 0 980 100 980 225C980 330 920 410 830 437C700 487 605 560 605 700C605 830 560 913 465 913C350 913 300 820 290 690C280 580 220 545 150 503C100 470 70 440 70 370Z"><animate attributeName="d" dur="4.8s" repeatCount="indefinite" calcMode="spline" keyTimes="0;0.33;0.66;1" keySplines="0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1" values="M70 370C70 280 140 255 240 245C330 235 400 200 480 135C560 70 650 0 760 0C880 0 980 100 980 225C980 330 920 410 830 437C700 487 605 560 605 700C605 830 560 913 465 913C350 913 300 820 290 690C280 580 220 545 150 503C100 470 70 440 70 370Z;M62 370C82 280 158 244 259 223C351 209 427 176 513 118C593 64 677 7 787 21C907 26 1014 121 1003 246C981 351 904 435 809 462C671 501 571 560 583 700C610 830 582 907 487 894C372 887 303 795 266 665C246 555 187 525 120 491C74 465 48 440 62 370Z;M98 346C99 256 167 240 267 247C356 252 421 226 491 165C558 98 635 18 745 0C865 -19 984 71 1005 196C1010 301 944 386 851 425C713 497 603 584 580 724C576 854 540 941 445 943C330 933 271 833 266 701C275 589 221 544 160 490C116 450 90 416 98 346Z;M70 370C70 280 140 255 240 245C330 235 400 200 480 135C560 70 650 0 760 0C880 0 980 100 980 225C980 330 920 410 830 437C700 487 605 560 605 700C605 830 560 913 465 913C350 913 300 820 290 690C280 580 220 545 150 503C100 470 70 440 70 370Z"/></path><circle cx="863" cy="698" r="131"><animate attributeName="cx" dur="4.8s" repeatCount="indefinite" calcMode="spline" keyTimes="0;0.33;0.66;1" keySplines="0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1" values="863;760;835;863"/><animate attributeName="cy" dur="4.8s" repeatCount="indefinite" calcMode="spline" keyTimes="0;0.33;0.66;1" keySplines="0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1" values="698;640;730;698"/><animate attributeName="r" dur="4.8s" repeatCount="indefinite" calcMode="spline" keyTimes="0;0.33;0.66;1" keySplines="0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1" values="131;118;140;131"/></circle></g></svg></div><div class="lmsg" aria-live="polite">Reading your sheet</div></div></div>
+<div class="app" id="app"><div class="center"><div class="logo"><svg class="blob" viewBox="-60 -60 1144 1033" aria-hidden="true" focusable="false"><g filter="url(#goo)" style="fill:var(--acc)"><path d="M70 370C70 280 140 255 240 245C330 235 400 200 480 135C560 70 650 0 760 0C880 0 980 100 980 225C980 330 920 410 830 437C700 487 605 560 605 700C605 830 560 913 465 913C350 913 300 820 290 690C280 580 220 545 150 503C100 470 70 440 70 370Z"><animate attributeName="d" dur="3.6s" repeatCount="indefinite" calcMode="spline" keyTimes="0;0.33;0.66;1" keySplines="0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1" values="M70 370C70 280 140 255 240 245C330 235 400 200 480 135C560 70 650 0 760 0C880 0 980 100 980 225C980 330 920 410 830 437C700 487 605 560 605 700C605 830 560 913 465 913C350 913 300 820 290 690C280 580 220 545 150 503C100 470 70 440 70 370Z;M62 370C82 280 158 244 259 223C351 209 427 176 513 118C593 64 677 7 787 21C907 26 1014 121 1003 246C981 351 904 435 809 462C671 501 571 560 583 700C610 830 582 907 487 894C372 887 303 795 266 665C246 555 187 525 120 491C74 465 48 440 62 370Z;M98 346C99 256 167 240 267 247C356 252 421 226 491 165C558 98 635 18 745 0C865 -19 984 71 1005 196C1010 301 944 386 851 425C713 497 603 584 580 724C576 854 540 941 445 943C330 933 271 833 266 701C275 589 221 544 160 490C116 450 90 416 98 346Z;M70 370C70 280 140 255 240 245C330 235 400 200 480 135C560 70 650 0 760 0C880 0 980 100 980 225C980 330 920 410 830 437C700 487 605 560 605 700C605 830 560 913 465 913C350 913 300 820 290 690C280 580 220 545 150 503C100 470 70 440 70 370Z"/></path><circle cx="863" cy="698" r="131"><animate attributeName="cx" dur="3.6s" repeatCount="indefinite" calcMode="spline" keyTimes="0;0.33;0.66;1" keySplines="0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1" values="863;760;835;863"/><animate attributeName="cy" dur="3.6s" repeatCount="indefinite" calcMode="spline" keyTimes="0;0.33;0.66;1" keySplines="0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1" values="698;640;730;698"/><animate attributeName="r" dur="3.6s" repeatCount="indefinite" calcMode="spline" keyTimes="0;0.33;0.66;1" keySplines="0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1" values="131;118;140;131"/></circle></g></svg></div><div class="lmsg" aria-live="polite">Reading your sheet</div></div></div>
 <script>
 (function () {
 'use strict';
@@ -282,10 +293,10 @@ function sum(a) { return a.reduce(function (s, x) { return s + (Number(x) || 0);
 function daysTo(k) { var t = new Date(D.today + 'T00:00:00'), d = new Date(k + 'T00:00:00'); return Math.round((d - t) / 864e5); }
 
 /* ---------- Logo ---------- */
-var BLOB = '<svg class="blob" viewBox="-60 -60 1144 1033" aria-hidden="true" focusable="false"><g filter="url(#goo)" style="fill:var(--acc)"><path d="M70 370C70 280 140 255 240 245C330 235 400 200 480 135C560 70 650 0 760 0C880 0 980 100 980 225C980 330 920 410 830 437C700 487 605 560 605 700C605 830 560 913 465 913C350 913 300 820 290 690C280 580 220 545 150 503C100 470 70 440 70 370Z"><animate attributeName="d" dur="4.8s" repeatCount="indefinite" calcMode="spline" keyTimes="0;0.33;0.66;1" keySplines="0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1" values="M70 370C70 280 140 255 240 245C330 235 400 200 480 135C560 70 650 0 760 0C880 0 980 100 980 225C980 330 920 410 830 437C700 487 605 560 605 700C605 830 560 913 465 913C350 913 300 820 290 690C280 580 220 545 150 503C100 470 70 440 70 370Z;M62 370C82 280 158 244 259 223C351 209 427 176 513 118C593 64 677 7 787 21C907 26 1014 121 1003 246C981 351 904 435 809 462C671 501 571 560 583 700C610 830 582 907 487 894C372 887 303 795 266 665C246 555 187 525 120 491C74 465 48 440 62 370Z;M98 346C99 256 167 240 267 247C356 252 421 226 491 165C558 98 635 18 745 0C865 -19 984 71 1005 196C1010 301 944 386 851 425C713 497 603 584 580 724C576 854 540 941 445 943C330 933 271 833 266 701C275 589 221 544 160 490C116 450 90 416 98 346Z;M70 370C70 280 140 255 240 245C330 235 400 200 480 135C560 70 650 0 760 0C880 0 980 100 980 225C980 330 920 410 830 437C700 487 605 560 605 700C605 830 560 913 465 913C350 913 300 820 290 690C280 580 220 545 150 503C100 470 70 440 70 370Z"/></path><circle cx="863" cy="698" r="131"><animate attributeName="cx" dur="4.8s" repeatCount="indefinite" calcMode="spline" keyTimes="0;0.33;0.66;1" keySplines="0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1" values="863;760;835;863"/><animate attributeName="cy" dur="4.8s" repeatCount="indefinite" calcMode="spline" keyTimes="0;0.33;0.66;1" keySplines="0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1" values="698;640;730;698"/><animate attributeName="r" dur="4.8s" repeatCount="indefinite" calcMode="spline" keyTimes="0;0.33;0.66;1" keySplines="0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1" values="131;118;140;131"/></circle></g></svg>';
+var BLOB = '<svg class="blob" viewBox="-60 -60 1144 1033" aria-hidden="true" focusable="false"><g filter="url(#goo)" style="fill:var(--acc)"><path d="M70 370C70 280 140 255 240 245C330 235 400 200 480 135C560 70 650 0 760 0C880 0 980 100 980 225C980 330 920 410 830 437C700 487 605 560 605 700C605 830 560 913 465 913C350 913 300 820 290 690C280 580 220 545 150 503C100 470 70 440 70 370Z"><animate attributeName="d" dur="3.6s" repeatCount="indefinite" calcMode="spline" keyTimes="0;0.33;0.66;1" keySplines="0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1" values="M70 370C70 280 140 255 240 245C330 235 400 200 480 135C560 70 650 0 760 0C880 0 980 100 980 225C980 330 920 410 830 437C700 487 605 560 605 700C605 830 560 913 465 913C350 913 300 820 290 690C280 580 220 545 150 503C100 470 70 440 70 370Z;M62 370C82 280 158 244 259 223C351 209 427 176 513 118C593 64 677 7 787 21C907 26 1014 121 1003 246C981 351 904 435 809 462C671 501 571 560 583 700C610 830 582 907 487 894C372 887 303 795 266 665C246 555 187 525 120 491C74 465 48 440 62 370Z;M98 346C99 256 167 240 267 247C356 252 421 226 491 165C558 98 635 18 745 0C865 -19 984 71 1005 196C1010 301 944 386 851 425C713 497 603 584 580 724C576 854 540 941 445 943C330 933 271 833 266 701C275 589 221 544 160 490C116 450 90 416 98 346Z;M70 370C70 280 140 255 240 245C330 235 400 200 480 135C560 70 650 0 760 0C880 0 980 100 980 225C980 330 920 410 830 437C700 487 605 560 605 700C605 830 560 913 465 913C350 913 300 820 290 690C280 580 220 545 150 503C100 470 70 440 70 370Z"/></path><circle cx="863" cy="698" r="131"><animate attributeName="cx" dur="3.6s" repeatCount="indefinite" calcMode="spline" keyTimes="0;0.33;0.66;1" keySplines="0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1" values="863;760;835;863"/><animate attributeName="cy" dur="3.6s" repeatCount="indefinite" calcMode="spline" keyTimes="0;0.33;0.66;1" keySplines="0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1" values="698;640;730;698"/><animate attributeName="r" dur="3.6s" repeatCount="indefinite" calcMode="spline" keyTimes="0;0.33;0.66;1" keySplines="0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1" values="131;118;140;131"/></circle></g></svg>';
 // Keep the blob's motion continuous across re-renders
 function syncBlobs() {
-  var t = (performance.now() / 1000) % 4.8;
+  var t = (performance.now() / 1000) % 3.6;
   document.querySelectorAll('svg.blob').forEach(function (b) { try { b.setCurrentTime(t); } catch (e) {} });
 }
 // Loading: a few lines that cycle until the sheet is read
@@ -297,18 +308,70 @@ var lt = setInterval(function () {
 syncBlobs();
 
 /* ---------- Data ---------- */
-// Auto refresh: re-reads the sheet every 5 minutes while the app is open and in view.
+var SEARCH_TOP = false;   // true puts the search field at the top inside Apps Script
+// Auto refresh while the app is open and in view. 7 am to 11 pm it checks every minute for the ready copy Google keeps
+// (a "same" reply costs almost nothing); 11 pm to 7 am it reads the sheet every 5 minutes.
 // It waits while search or a detail sheet is open, so nothing moves under your finger, and catches up on return.
-var REFRESH_MS = 5 * 60 * 1000, lastLoad = 0, loading = false;
-function autoRefresh() { if (!D || loading || document.hidden || S.searchOpen || S.sheet) return; if (Date.now() - lastLoad >= REFRESH_MS) load(true); }
+var lastLoad = 0, loading = false, fails = 0;
+function refreshMs() { var h = new Date().getHours(); return (h >= 7 && h < 23 ? 1 : 5) * 60 * 1000; }
+function autoRefresh() {
+  if (loading || document.hidden) return;
+  if (!D) { load(true); return; }                                            // first read never finished: try again
+  if (S.searchOpen || S.sheet) return;
+  if (S.syncErr || S.snapAt || Date.now() - lastLoad >= refreshMs()) load(false);
+}
 setInterval(autoRefresh, 30 * 1000);
 document.addEventListener('visibilitychange', autoRefresh);
+window.addEventListener('pageshow', autoRefresh);
+window.addEventListener('online', autoRefresh);
 function load(refresh) {
+  if (loading) return;
   loading = true;
-  var ok = function (json) { var first = !D; D = JSON.parse(json); lastLoad = Date.now(); loading = false; S._sugg = null; if (first) { S.taxFy = 0; S.payFy = 0; S.payMonth = null; } render(); };
-  var fail = function (e) { loading = false; if (D) return; document.getElementById('app').innerHTML = '<div class="center"><div class="logo">' + BLOB + '</div>Couldn\'t read the sheet.<br>' + esc(e && e.message || e) + '<button class="recent" data-act="reload" style="border:1px solid var(--line);border-radius:3px;padding:8px 14px;background:var(--card);cursor:pointer;font-weight:700">Try again</button></div>'; };
-  if (window.google && google.script && google.script.run) google.script.run.withSuccessHandler(ok).withFailureHandler(fail).getAppData(!!refresh);
-  else fetch('data.json').then(function (r) { return r.text(); }).then(ok).catch(fail);
+  var ok = function (json) {
+    var got = JSON.parse(json);
+    if (got && got.same) { lastLoad = Date.now(); loading = false; fails = 0; if (S.snapAt || S.syncErr) { S.snapAt = null; S.syncErr = false; render(); } return; }
+    var first = !D; D = got; lastLoad = Date.now(); loading = false; fails = 0; S.snapAt = null; S.syncErr = false; S._sugg = null;
+    if (D.appUrl) LS.set('url', D.appUrl);
+    saveSnap(json);
+    if (first) { S.taxFy = 0; S.payFy = 0; S.payMonth = null; }
+    render();
+  };
+  var fail = function (e) {
+    loading = false; fails++;
+    if (D) { S.syncErr = true; render(); return; }          // keep showing the last figures; autoRefresh tries again
+    if (document.hidden) return;                             // the phone paused the page; try again on return
+    showError(e);
+  };
+  try {
+    if (window.google && google.script && google.script.run) google.script.run.withSuccessHandler(ok).withFailureHandler(fail).getAppData(!!refresh, D && D.readAt || '');
+    else fetch('data.json', { cache: 'no-store' }).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); }).then(ok).catch(fail);
+  } catch (e) { fail(e); }
+}
+// The last good read, kept on this phone so the app opens instantly and still shows figures when offline
+function saveSnap(json) { try { localStorage.setItem('vault_snap', json); localStorage.setItem('vault_snapAt', String(Date.now())); } catch (e) {} }
+function readSnap() { try { var j = localStorage.getItem('vault_snap'); return j ? { json: j, at: Number(localStorage.getItem('vault_snapAt')) || 0 } : null; } catch (e) { return null; } }
+function hhmm(t) {
+  var d = new Date(t), n = new Date(), hm = ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2);
+  return d.toDateString() === n.toDateString() ? hm : d.getDate() + ' ' + MONS[d.getMonth()] + ', ' + hm;
+}
+function staleBar() {
+  var at = S.snapAt || lastLoad;
+  if (S.syncErr) return '<div class="stale"><span class="ms" aria-hidden="true">cloud_off</span><span>Couldn\'t update. Showing ' + hhmm(at) + '.</span><button type="button" data-act="reload">Try again</button></div>';
+  if (S.snapAt) return '<div class="stale"><span class="ms spin" aria-hidden="true">progress_activity</span><span>Showing ' + hhmm(at) + ' · updating</span></div>';
+  return '';
+}
+function showError(e) {
+  var url = LS.get('url', ''), app = document.getElementById('app');
+  app.innerHTML = '<div class="center"><div class="logo">' + BLOB + '</div><b style="color:var(--ink);font-size:16px">Couldn\'t reach your sheet</b><span>' + (fails > 1 ? 'Still no connection. Reopening Vault starts a fresh session.' : 'The connection dropped, often after the phone locks or the browser is in the background.') + '</span>' +
+    '<button type="button" class="retry" data-act="reload">Try again</button>' +
+    (fails > 1 && url ? '<a class="retry alt" href="' + esc(url) + '" target="_top">Reopen Vault</a>' : '') +
+    '<span class="small" style="opacity:.7">' + esc(e && e.message || e || '') + '</span></div>';
+  syncBlobs();
+}
+function retryNow() {
+  if (D) { S.syncErr = false; S.snapAt = S.snapAt || lastLoad; render(); load(true); return; }
+  var app = document.getElementById('app'); app.innerHTML = '<div class="center"><div class="logo">' + BLOB + '</div><div class="lmsg" aria-live="polite">Trying again</div></div>'; syncBlobs();
+  load(true);
 }
 
 /* ---------- Pieces ---------- */
@@ -1343,9 +1406,13 @@ function render() {
   tipHide();
   var body = S.searchOpen ? vSearch() : S.page === 'payslips' ? vPayslips() : S.page === 'loan' ? vLoan() : S.page === 'holding' ? vHolding() : S.page === 'source' ? vSource() : S.page === 'locker' ? vLocker() : S.page === 'premiums' ? vPremiums() : S.page === 'subs' ? vSubs() :
     S.tab === 'income' ? vIncome() : S.tab === 'spend' ? vSpend() : S.tab === 'invest' ? vInvest() : S.tab === 'check' ? vCheck() : vHome();
+  if (!S.searchOpen && (S.snapAt || S.syncErr)) body = body.replace(/<main([^>]*)>/, function (x) { return x + staleBar(); });
   var app = document.getElementById('app'), m = app.querySelector('main'), top = m ? m.scrollTop : 0, key = viewKey(), same = app.dataset.view === key;
   if (m && app.dataset.view) SCROLL[app.dataset.view] = top;
-  app.innerHTML = body + (S.searchOpen ? searchBar() : nav()) + vSheet();
+  // Inside Apps Script the app sits in Google's frame, and the phone scrolls Google's page to keep a bottom field above the keyboard.
+  // There the search field sits at the top instead, so nothing needs to scroll and the suggestions stay in view below it.
+  if (S.searchOpen && SEARCH_TOP) app.innerHTML = body.replace('<main class="smain">', searchBar().replace('class="sbar"', 'class="sbar top"').replace('keyboard_arrow_down', 'close') + '<main class="smain top">') + vSheet();
+  else app.innerHTML = body + (S.searchOpen ? searchBar() : nav()) + vSheet();
   if (S.searchOpen && S.searchAnim) { var f = app.querySelector('.sbar .field'); if (f) f.classList.add('anim'); S.searchAnim = false; }
   app.querySelectorAll('.card .ttl').forEach(function (h) { var ic = iconFor(h.textContent); if (ic && !h.querySelector('.ms')) h.insertAdjacentHTML('afterbegin', '<span class="ms" aria-hidden="true">' + ic + '</span>'); });
   app.querySelectorAll('.mchips').forEach(function (c) { var on = c.querySelector('.on'); if (on) c.scrollLeft = on.offsetLeft - c.offsetLeft - (c.clientWidth - on.offsetWidth) / 2; });
@@ -1398,7 +1465,7 @@ function fromHash() {
 document.addEventListener('click', function (ev) {
   var el = ev.target.closest('[data-act]'); if (!el) return;
   var a = el.getAttribute('data-act'), v = el.getAttribute('data-v');
-  if (a === 'reload') { load(true); return; }
+  if (a === 'reload') { retryNow(); return; }
   if (!D) return;
   switch (a) {
     case 'tab': if (v === 'search') openSearch(); else go(v); break;
@@ -1479,6 +1546,7 @@ document.addEventListener('input', function (ev) {
 });
 document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape' && S.sheet) { S.sheet = null; render(); } else if (ev.key === 'Escape' && S.searchOpen) { S.searchOpen = false; S.q = ''; render(); } });
 fromHash();
+(function () { var sn = readSnap(); if (!sn) return; try { D = JSON.parse(sn.json); S.snapAt = sn.at; lastLoad = sn.at; render(); } catch (e) { D = null; } })();
 load(false);
 })();
 </script>
