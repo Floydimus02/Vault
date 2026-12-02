@@ -97,7 +97,7 @@ Prefer your inbox to an app? I write to you. Net worth, what moved, what needs y
 
 ## Calm to look at
 
-Money is taxing. Sometimes literally.
+Managing money is taxing. Sometimes literally.
 
 Inflation runs hot. Markets swing. Growth stalls. Every app flashes red, and every number feels like bad news.
 
