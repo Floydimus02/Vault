@@ -1965,7 +1965,7 @@ function appCheck_(ss, W, A, X, I, closes, now, R2) {
   W.holdings.filter(h => h.g === 'Asset' && isReward_(h) && h.val > 0).forEach(h => { const e = noteDate_(h); if (e && e < startOfDay_(now)) checks.push({ ok: false, n: 'Lapsed balance still counted', sub: h.cust + ' ' + h.veh.toLowerCase() + ' ₹' + Math.round(h.val).toLocaleString('en-IN') + ', expired ' + dayKey_(e.getTime()), cells: [] }); });
   if (R2) checks.push({ ok: R2.programmes.length > 0, n: 'Rewards ledger', sub: R2.diag || 'Not read', cells: [] });
 
-  (W.excluded || []).forEach(x => checks.push({ ok: true, n: 'Left out of net worth', sub: x.name + ' · ' + (x.val != null ? '₹' + Math.round(x.val).toLocaleString('en-IN') : 'value not readable') + ' · tracked on Invest only', val: x.val, id: x.key, cells: [] }));
+  (W.excluded || []).forEach(x => checks.push({ ok: true, n: 'Left out of net worth', sub: x.name + ' · ' + (x.val != null ? '₹' + Math.round(x.val).toLocaleString('en-IN') : 'value not readable') + ' · tracked on Grow only', val: x.val, id: x.key, cells: [] }));
   return { ratios: R, insurance: ins, policies, locker, checks };
 }
 /**

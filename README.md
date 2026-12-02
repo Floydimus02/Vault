@@ -1,28 +1,85 @@
 <img src="assets/banner-light.png#gh-light-mode-only" alt="Vault: a ledger in a letter">
 <img src="assets/banner-dark.png#gh-dark-mode-only" alt="Vault: a ledger in a letter">
 
-### A ledger in a letter.
+### How much are you worth?
 
-Where every rupee goes, and how it grows. Every single day.
+One question. One number. Few people can answer it.
 
 <a href="https://github.com/Floydimus02/Vault/stargazers"><img src="https://img.shields.io/github/stars/Floydimus02/Vault?style=social" alt="GitHub stars"></a>
 
-## Your money is leaking. Quietly.
+You know ₹63,753 sits in your savings account. You don't know what it earns.
 
-You earn, you are taxed, you spend, you invest, and you are taxed again. Somewhere in between, money slips away and you never see it go.
+Three years ago you opened an FD because someone said *build an emergency fund*. It renews itself. It no longer beats inflation.
 
-- Cash sits idle while inflation eats it.
-- Reward points expire before you redeem them.
-- A premium creeps up at every renewal, and nobody notices.
-- An advance tax instalment is missed, and interest starts ticking.
-- The EMI account runs dry two days before the debit.
-- A fund trails a plain fixed deposit for years, after tax.
+Your funds average 12% a year, and you're proud of that. Then capital gains tax takes its cut, and you never counted it.
 
-None of it feels urgent. All of it compounds. And you can't fix what you can't see.
+You own a home. It's on your asset list. Is the loan behind it? Still at 8.1%, while your cash sits idle at 2.7%.
 
-## Vault makes you see it
+The card bill is due tomorrow. Netflix renewed again. You meant to cancel it in March.
 
-One Google Sheet in. Two views out: a letter in your inbox and a private app on your phone. From 10,000 feet, your net worth tonight, down to 10 mm, one lot of one fund and the tax if you sold it tomorrow.
+None of it hurts today. All of it compounds.
+
+And if you do track every rupee across five spreadsheets: how far did your net worth move this week? This quarter? Since you started?
+
+## I'm Vault.
+
+I follow every rupee: earned, taxed, spent, invested, grown, taxed again. Then I hand you the one number worth obsessing over. Your net worth.
+
+From 10,000 feet: where you stand tonight.<br>
+Down to 10 mm: one lot of one fund, and the tax if you sold it tomorrow.
+
+I show you the leak. You pull the lever.
+
+<p align="center">
+  <img src="assets/screens-light-1.png#gh-light-mode-only" alt="Vault on three phones: Grow, Home and Guard">
+  <img src="assets/screens-dark-1.png#gh-dark-mode-only" alt="Vault on three phones: Grow, Home and Guard">
+</p>
+
+## Home: I tell you where you stand
+
+- **Your net worth, every morning.** I log it at midnight and set it against yesterday, last week, last month, last year. If nothing has moved, I tell you since when.
+- **The markets that touch you.** Gold, silver, the dollar, crude. Read the way they hit your pocket: red when they cost you, green when they help.
+- **A warning before the bill.** An EMI account running thin. A renewal next week. An advance tax instalment due. You hear it from me first.
+
+## Earn: I read what you earn
+
+- **Your salary, against last year's.** Month by month, from your own payslips.
+- **Payouts, sorted honestly.** Dividends, SGB coupons, REIT distributions. I separate what is income from what is your own capital coming back.
+- **Both tax regimes, worked out.** Which one saves you more, and by how much.
+
+## Spend: I watch what you spend
+
+- **The month so far, against your usual.** And where it will land if you carry on.
+- **Every category, since April.** Fixed costs counted at their plan. Everything else, as it happens.
+- **The quiet ones.** Subscriptions that renew, prices that creep up, plans you forgot to cancel.
+
+<p align="center">
+  <img src="assets/screens-light-2.png#gh-light-mode-only" alt="Vault on three phones: Earn, Spend and Home loan">
+  <img src="assets/screens-dark-2.png#gh-dark-mode-only" alt="Vault on three phones: Earn, Spend and Home loan">
+</p>
+
+## Grow: I judge what you invest
+
+- **Every holding, down to the purchase.** Gain, XIRR, and the tax if you sold today.
+- **Against a plain FD, after tax.** If a fund can't beat it, you'll know.
+- **Where it all sits.** By purpose, asset class, liquidity and custodian.
+- **The loan, decoded.** Interest left, rate history, and what a prepayment saves.
+
+## Guard: I protect what you've built
+
+- **Ratios with a verdict.** Savings, emergency cover, liquidity, debt, housing. Each one healthy or off target.
+- **Insurance with a memory.** Who is covered for what, when it renews, how fast premiums rise.
+- **Rewards in rupees.** What your points are worth, and when they expire.
+- **The locker, accounted for.** What is inside, who went in, what came out.
+
+<p align="center">
+  <img src="assets/screens-light-3.png#gh-light-mode-only" alt="Vault on three phones: Locker, Subscriptions and Insurance premiums">
+  <img src="assets/screens-dark-3.png#gh-dark-mode-only" alt="Vault on three phones: Locker, Subscriptions and Insurance premiums">
+</p>
+
+## Every morning, a letter
+
+Prefer your inbox to an app? I write to you. Net worth, what moved, what needs you today.
 
 <details>
 <summary><b>See the letter</b></summary>
@@ -32,76 +89,36 @@ One Google Sheet in. Two views out: a letter in your inbox and a private app on 
 </p>
 </details>
 
-It is built for three kinds of people:
+## I stay yours
 
-- **The tracker** who logs every detail and wants it to finally pay off.
-- **The starter** who wants discipline but doesn't know where to begin.
-- **The lost** who has no idea where their money stands.
+- **I open only for you.** No server, no database, no tracker, no third party.
+- **I'm safe in public.** One tap hides every large number.
+- **I read fresh every time.** Prices and NAVs follow your sheet's live formulas.
+- **Your sheet, your rules.** Leave anything out of net worth. A missing value is skipped, never shown as zero.
+- **I cost nothing.** A sheet, a script and a page. Free, on Google.
 
-Vault brings method to the madness, structure to the data and clarity to the ambiguity.
+## Calm to look at
 
-## Why I built it
+Money is taxing. Sometimes literally.
 
-I tracked my money for years, changing what I captured, how and when. Rows of numbers never told me where I stood. As a visual thinker, I needed to *see* it: where I am, where I want to be, and the decisions that bridge the two.
+Inflation runs hot. Markets swing. Growth stalls. Every app flashes red, and every number feels like bad news.
 
-Version 1 was a daily email. Version 2 is an app that lives on any device, opens only for me, and tells me in seconds what used to take an evening.
+Not here.
 
-<p align="center">
-  <img src="assets/screens-light-1.png#gh-light-mode-only" alt="Vault on three phones: Invest, Home and Check">
-  <img src="assets/screens-dark-1.png#gh-dark-mode-only" alt="Vault on three phones: Invest, Home and Check">
-</p>
+- **One glance, one answer.** Your net worth sits on top. Everything else waits until you ask.
+- **Context before panic.** A bad day sits beside a good year. Switch from 1D to 1Y and the dip shrinks to its true size.
+- **Colour that means something.** Green helps you. Amber needs you soon. Red costs you. Nothing turns red just to grab your attention.
+- **Rounded where you glance, exact where you check.** ₹1.84 Cr on the surface. Every rupee when you tap.
+- **Private in a tap.** The eye hides every large amount: on the metro, at the office, at the family dinner.
+- **Made for one thumb.** Details rise as sheets. Back returns you exactly where you were. Light or dark, as your eyes prefer.
 
-## Function first
+White space, one typeface, one accent. Nothing else competes for your attention.
 
-### Know where you stand
-- **Your net worth, every morning.** Logged at midnight, compared with yesterday, and charted over a week, a month or a year.
-- **Early warnings.** A renewal coming up, an EMI account running thin, a ratio slipping off target. You hear about it before it costs you.
-- **Ratios with a verdict.** Savings, emergency cover, liquidity, debt and housing, each marked healthy or off target.
-
-### Make every rupee work
-- **Every investment, judged honestly.** Each holding down to the purchase: gain, XIRR, the tax if you sold today, and whether it beat a fixed deposit after tax.
-- **Where it all sits.** Allocation by purpose, asset class, liquidity and custodian.
-- **Income, read properly.** Salary against the same months last year. Dividends, SGB coupons and REIT payouts split into what is income and what is your own capital coming back.
-
-### Plug the leaks
-- **Spend with a pace check.** The month so far against your usual, and where it will land.
-- **Tax, worked out.** Both regimes, advance tax due and any interest, from your own payslips and payouts.
-- **The loan, decoded.** EMIs and interest left, rate history, and what a prepayment would save.
-- **Rewards in rupees.** What your points are worth and when they expire.
-- **Subscriptions, watched.** What renews next, and when. Every price rise, every plan you cancelled, every gift and one-off buy, year by year.
-- **Insurance with a memory.** What each person is covered for, when it renews, and how fast premiums are rising.
-- **The locker, accounted for.** What is inside, and who went in and took what out.
-
-### Keep it yours
-- **Only you get in.** It runs as you and opens only for you. No server, database, tracker or third party.
-- **Private in public.** The eye in the top bar hides large amounts, so you can open it anywhere.
-- **Live on open.** Every open reads the sheet afresh. Prices follow `GOOGLEFINANCE`, or any better source you plug in.
-- **Your sheet, your rules.** Any structure you like. Leave anything out of net worth. A missing value is skipped, never shown blank.
-- **Nothing to maintain.** A sheet, a script and a page. Free, on Google.
-
-## Then form
-
-- **Calm by design.** White space, one typeface, one accent. Lakhs and crores where you glance, full rupees where you check.
-- **Made for the thumb.** Search suggests from your own holdings, payees, policies and locker items, typos and all. Details open as bottom sheets, and going back returns you exactly where you were.
-- **Light or dark.** One tap in the top bar, or let it follow your phone.
-- **Numbers on touch.** Tap or hover over any point or bar on a chart to read its value.
-- **A touch of life.** The logo, a soft blob, breathes while Vault reads your sheet.
-
-<p align="center">
-  <img src="assets/screens-light-2.png#gh-light-mode-only" alt="Vault on three phones: Income, Spend and Home loan">
-  <img src="assets/screens-dark-2.png#gh-dark-mode-only" alt="Vault on three phones: Income, Spend and Home loan">
-</p>
-
-<p align="center">
-  <img src="assets/screens-light-3.png#gh-light-mode-only" alt="Vault on three phones: Locker, Subscriptions and Insurance premiums">
-  <img src="assets/screens-dark-3.png#gh-dark-mode-only" alt="Vault on three phones: Locker, Subscriptions and Insurance premiums">
-</p>
-
-## Every day you don't look, the leaks win
+## Look once. Then decide.
 
 <a href="https://floydimus02.github.io/Vault/" target="_blank" rel="noopener"><b>Try the live demo →</b></a>
 
-It runs on made-up money. With yours in it, it hits differently.
+The demo runs on made-up money. Yours will hit harder.
 
 <br>
 
