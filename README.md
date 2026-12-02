@@ -93,7 +93,7 @@ Prefer your inbox to an app? I write to you. Net worth, what moved, what needs y
 
 - **I open only for you.** No server, no database, no tracker, no third party.
 - **I'm safe in public.** One tap hides every large number.
-- **I read fresh every time.** Prices and NAVs follow your sheet's live formulas.
+- **I stay current.** Prices and NAVs follow your sheet's live formulas, and I'm never more than a few minutes behind your sheet.
 - **Your sheet, your rules.** Leave anything out of net worth. A missing value is skipped, never shown as zero.
 - **I cost nothing.** A sheet, a script and a page. Free, on Google.
 
@@ -160,12 +160,17 @@ The letter needs `Code.gs` alone. The app needs `Code.gs` and `Index.html`. Both
 
 **4. Schedule it**
 
-Click the clock icon (**Triggers**) and add two triggers:
+Click the clock icon (**Triggers**) and add these triggers:
 
 | Function | Event source | Type | Time |
 |---|---|---|---|
 | `recordDailyClose` | Time-driven | Day timer | Midnight to 1am |
 | `sendSnapshot` | Time-driven | Any | Whenever you want the letter. Skip it if you only want the app. |
+| `warmAppData` | Time-driven | Minutes timer | Every 5 minutes. Optional: makes the app open instantly from 7 am to 11 pm. Skip it if you only want the letter. |
+
+Or run `setupWarmTrigger` once instead of adding `warmAppData` by hand; it creates the same trigger.
+
+**Check it fits Google's daily allowance.** Choose `measureRead` and click **Run**. It reads your sheet twice and logs how long a full read takes, which parts of it take longest, and how many of the 90 minutes a day Google allows for triggers the `warmAppData` job will use. If it uses too much, narrow the hours or speed up the read (see **Make it yours**), or remove the trigger; the app still works, it just reads the sheet when you open it.
 
 **5. Turn on the app**
 1. In Apps Script, click **+** next to Files → **HTML**, and name it `Index`.
@@ -186,8 +191,20 @@ Click the clock icon (**Triggers**) and add two triggers:
 |---|---|
 | Net worth snapshot | Every night at midnight |
 | Prices and NAVs | As `GOOGLEFINANCE` refreshes |
-| Every figure, ratio and estimate | Each time you open the app |
+| Every figure, ratio and estimate | Each time you open the app, and while it's open (below) |
 | The letter | On your schedule |
+
+**How fresh the app is**
+
+| When | What happens |
+|---|---|
+| 7 am to 11 pm | `warmAppData` reads the sheet every 5 minutes and keeps the finished figures ready. The app opens with them at once and checks for a newer copy every minute; when nothing has changed, the reply is a few bytes. |
+| 11 pm to 7 am | The job stands down. The app reads the sheet when you open it, and every 5 minutes while it stays open. |
+| Any time you open it | Your last figures appear immediately from your phone, marked with their time, then the fresh ones replace them. |
+| Ready copy missing or old | If the ready copy is more than 15 minutes old, or the trigger isn't set up, the app reads the sheet directly. |
+| Phone locked or offline | Your last figures stay on screen with the time they're from. The app tries again when you return or the connection comes back. **Try again** always reads the sheet directly. |
+
+Refreshes pause while search or a detail sheet is open, so nothing moves under your finger. Your last figures are kept in your phone's browser storage, for this app only.
 
 **You update**
 
@@ -208,10 +225,11 @@ Click the clock icon (**Triggers**) and add two triggers:
 
 ## Make it yours
 
-1. **Change a setting.** Edit `CONFIG` at the top of `Code.gs`: recipients, time zone, what's left out of net worth (`EXCLUDE`), rewards and the EMI alert.
-2. **Change the look.** Edit the colour tokens under `:root` near the top of `Index.html`; `html.dark` holds the dark theme, and `ACC` sets the accent colour in both.
-3. **Fit a different sheet.** Run `describeWorkbook` in Apps Script, then follow [`PROMPT.md`](PROMPT.md). An AI assistant rewrites only the parts that read your sheet.
-4. **Publish it.** After any change: **Deploy → Manage deployments → ✏️ → Version: New version → Deploy**. The URL stays the same. To check first, open **Deploy → Test deployments**.
+1. **Change a setting.** Edit `CONFIG` at the top of `Code.gs`: recipients, time zone, what's left out of net worth (`EXCLUDE`), rewards and the EMI alert. The ready-copy hours live in `WARM` in `Code.gs`: `FROM: 7, TO: 23`.
+2. **Speed up a slow read.** Run `measureRead` and look at the slowest parts. Each tab is fetched once per read, so the usual causes are very large tabs and the data checks. `CHECK_TABS` in `CONFIG` lists the tabs the data checks scan; leave out tabs you don't need checked. Delete tabs Vault doesn't use, and clear unused rows and columns at the bottom and right of large tabs.
+3. **Change the look.** Edit the colour tokens under `:root` near the top of `Index.html`; `html.dark` holds the dark theme, and `ACC` sets the accent colour in both.
+4. **Fit a different sheet.** Run `describeWorkbook` in Apps Script, then follow [`PROMPT.md`](PROMPT.md). An AI assistant rewrites only the parts that read your sheet.
+5. **Publish it.** After any change: **Deploy → Manage deployments → ✏️ → Version: New version → Deploy**. The URL stays the same. To check first, open **Deploy → Test deployments**.
 
 ## License
 

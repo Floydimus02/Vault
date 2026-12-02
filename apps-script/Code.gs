@@ -95,8 +95,8 @@ function sendSnapshot(e) { sendSnapshot_(e && e.triggerUid ? 'trigger' : 'manual
 function describeWorkbook() {
   const ss = CONFIG.SPREADSHEET_ID ? SpreadsheetApp.openById(CONFIG.SPREADSHEET_ID) : SpreadsheetApp.getActive();
   const ROWS = 60, colName = c => { let s = ''; for (c++; c > 0; c = Math.floor((c - 1) / 26)) s = String.fromCharCode(65 + (c - 1) % 26) + s; return s; };
-  ss.getSheets().filter(sh => sh.getName() !== CONFIG.LOG_TAB).forEach(sh => {
-    const rng = sh.getDataRange(), v = rng.getValues(), f = rng.getFormulas(), out = [];
+  sheets_(ss).filter(sh => sh.getName() !== CONFIG.LOG_TAB).forEach(sh => {
+    const v = vals_(sh), f = forms_(sh), out = [];
     out.push(`## Tab "${sh.getName()}": ${v.length} rows x ${(v[0] || []).length} columns`);
     v.slice(0, ROWS).forEach((row, r) => {
       const cells = row.map((x, c) => {
@@ -172,15 +172,30 @@ function buildSnapshot_(slot) {
 
 /* ===================== Readers ===================== */
 
+// Within one app read, each tab is fetched from Google once and reused: the list of tabs, each tab's values and its formulas.
+// TABS_ is set only while buildAppData_ runs; everywhere else these helpers read the sheet directly, as before.
+let TABS_ = null;
+function sheets_(ss) { if (!TABS_) return ss.getSheets(); return TABS_.list || (TABS_.list = ss.getSheets()); }
+function vals_(sh) {
+  if (!TABS_) return sh.getDataRange().getValues();
+  const k = sh.getName(); if (!TABS_.v[k]) TABS_.v[k] = sh.getDataRange().getValues();
+  return TABS_.v[k].map(r => r.slice());
+}
+function forms_(sh) {
+  if (!TABS_) return sh.getDataRange().getFormulas();
+  const k = sh.getName(); if (!TABS_.f[k]) TABS_.f[k] = sh.getDataRange().getFormulas();
+  return TABS_.f[k].map(r => r.slice());
+}
+
 function findSheet_(ss, re) {
-  const sh = ss.getSheets().find(s => re.test(s.getName()));
+  const sh = sheets_(ss).find(s => re.test(s.getName()));
   if (!sh) throw new Error('no tab matches ' + re);
   return sh;
 }
 /** The tab for the current financial year; else the latest year's tab. Returns its FY too. */
 function findFySheet_(ss, re, now) {
   const cur = fyStart_(now);
-  const cands = ss.getSheets().filter(s => re.test(s.getName())).map(s => {
+  const cands = sheets_(ss).filter(s => re.test(s.getName())).map(s => {
     const nums = (s.getName().match(/\d{2,4}/g) || []).map(Number);
     if (!nums.length) return null;
     const a = nums[0] < 100 ? 2000 + nums[0] : nums[0];
@@ -201,14 +216,14 @@ const str_ = v => v == null ? '' : String(v).trim();
 
 function readWorth_(ss) {
   const sh = findSheet_(ss, CONFIG.TABS.worth);
-  const v = sh.getDataRange().getValues();
+  const v = vals_(sh);
   const hr = v.findIndex(r => r.some(c => /^L1\b/i.test(str_(c))));
   if (hr < 0) throw new Error('No "L1: Group" header in ' + sh.getName());
   const H = v[hr].map(str_), col = re => H.findIndex(h => re.test(h));
   const K = { g: col(/^L1/i), cls: col(/^L2/i), cust: col(/custodian/i), veh: col(/^L4/i), name: col(/^L5/i),
     val: col(/amount:\s*t$/i), prev: col(/t\s*-\s*x/i), xirr: col(/xirr/i), fdCol: col(/>\s*fd/i), liq: col(/liquidity/i), fn: col(/function/i), note: col(/goal|comment/i),
     cat: col(/^L3/i), tax: col(/^taxation/i), cpi: col(/>\s*cpi/i) };
-  const F = sh.getDataRange().getFormulas();
+  const F = forms_(sh);
   const holdings = [], seen = {}, excluded = [];
   for (let r = hr + 1; r < v.length; r++) {
     const g = str_(v[r][K.g]);
@@ -276,7 +291,7 @@ function monthHeader_(v, maxRow) {
 
 function readSpend_(ss, now) {
   const T = findFySheet_(ss, CONFIG.TABS.expenses, now);
-  const v = T.sh.getDataRange().getValues();
+  const v = vals_(T.sh);
   const hdr = monthHeader_(v, 8);
   if (!hdr) throw new Error('no month header in ' + T.sh.getName());
   const lc = hdr.cols[0].c - 1, rows = []; let cat = '', totalRow = null;
@@ -331,7 +346,7 @@ function readSpend_(ss, now) {
 
 function readIncomeTax_(ss, now) {
   const T = findFySheet_(ss, CONFIG.TABS.coi, now);
-  const v = T.sh.getDataRange().getValues();
+  const v = vals_(T.sh);
   const Y = T.start;
 
   /* Payslip register */
@@ -489,7 +504,7 @@ function readPayouts_(ss, Y) {
 }
 
 function readLocker_(ss) {
-  const sh = findSheet_(ss, CONFIG.TABS.locker), v = sh.getDataRange().getValues();
+  const sh = findSheet_(ss, CONFIG.TABS.locker), v = vals_(sh);
   const hr = v.findIndex(r => /access date/i.test(str_(r[0])));
   const visits = v.slice(hr + 1).filter(r => r[0] instanceof Date).map(r => ({ d: r[0], by: str_(r[1]), after: str_(r[3]) })).sort((a, b) => b.d - a.d);
   return { url: ss.getUrl() + '#gid=' + sh.getSheetId(), last: visits[0] || null, items: visits[0] ? visits[0].after.split(/\n+/).map(x => x.trim().replace(/^[•\-\d.)\s]+/, '')).filter(Boolean) : [] };
@@ -1114,25 +1129,136 @@ function parseLooseDate_(v) {
 
 /**
  * Called by the page through google.script.run. Returns the whole app as one JSON string.
- * Every call reads the sheet afresh, so the app always shows the values as they are now.
+ * 7 am to 11 pm: a job keeps a finished copy every 5 minutes (warmAppData), and the app gets that copy at once.
+ * 11 pm to 7 am: no job runs; the sheet is read when the app asks.
+ * refresh = true always reads the sheet now. have = the read time the app already shows: if nothing newer exists,
+ * only a short "same" reply goes back, so checking every minute costs almost no data.
  */
-function getAppData(refresh) {
-  // Always a fresh read of the sheet: no cache, so every open and every refresh shows the values as they are now.
+function getAppData(refresh, have) {
+  if (!refresh && warmHours_(new Date())) {
+    const c = readWarm_();
+    if (c && Date.now() - c.at <= WARM.MAX_AGE_MIN * 60000) return have && have === c.readAt ? JSON.stringify({ same: true }) : c.json;
+  }
+  return buildAndStore_('app').json;
+}
+
+/* ===================== Web app: ready-made copy ===================== */
+const WARM = { FROM: 7, TO: 23, MAX_AGE_MIN: 15, CHUNK: 30000, TTL: 21600, LOG: 60 };
+
+// Scheduled every 5 minutes by setupWarmTrigger. Outside 7 am to 11 pm it returns at once.
+function warmAppData() {
+  if (!warmHours_(new Date())) return;
+  buildAndStore_('job');
+}
+
+// Run once from the editor: creates the 5-minute job (and removes any older copy of it).
+function setupWarmTrigger() {
+  ScriptApp.getProjectTriggers().forEach(t => { if (t.getHandlerFunction() === 'warmAppData') ScriptApp.deleteTrigger(t); });
+  ScriptApp.newTrigger('warmAppData').timeBased().everyMinutes(5).create();
+  warmAppData();
+  Logger.log('Done. warmAppData now runs every 5 minutes and keeps a ready copy from 7 am to 11 pm.');
+}
+
+// Run from the editor: times two full reads part by part, and shows what the 5-minute job would use of the 90-minute daily allowance.
+function measureRead() {
+  const tries = [], parts = {};
+  for (let i = 0; i < 2; i++) {
+    const t0 = Date.now(); SpreadsheetApp.flush(); const tf = Date.now() - t0;
+    PROFILE_ = { stack: [], parts: [] };
+    try { buildAppData_(); } finally {
+      const seen = {};
+      PROFILE_.parts.forEach(([l, ms]) => { seen[l] = (seen[l] || 0) + 1; const k = seen[l] > 1 ? l + ' (' + seen[l] + ')' : l; (parts[k] = parts[k] || []).push(ms); });
+      PROFILE_ = null;
+    }
+    (parts['Waiting for formulas to finish'] = parts['Waiting for formulas to finish'] || []).push(tf);
+    tries.push(Date.now() - t0);
+  }
+  const avg = tries.reduce((a, b) => a + b, 0) / tries.length, runs = (WARM.TO - WARM.FROM) * 12;
+  const rows = Object.keys(parts).map(k => [k, parts[k].reduce((a, b) => a + b, 0) / tries.length]).sort((x, y) => y[1] - x[1]);
+  const pad = (t, n) => (t + ' '.repeat(n)).slice(0, n);
+  const log = readLog_(), jobs = log.filter(x => x.src === 'job').map(x => x.ms), apps = log.filter(x => x.src === 'app').map(x => x.ms);
+  const sv = v => v.length ? (v.reduce((a, b) => a + b, 0) / v.length / 1000).toFixed(1) + ' s average over ' + v.length : 'none yet';
+  Logger.log([
+    'Full read, two tries: ' + tries.map(x => (x / 1000).toFixed(1) + ' s').join(', ') + '  (average ' + (avg / 1000).toFixed(1) + ' s)',
+    '',
+    'Where the time goes (average per read, slowest first):',
+    rows.map(r => '  ' + pad(r[0], 34) + (r[1] / 1000).toFixed(2).padStart(6) + ' s  ' + String(Math.round(r[1] / avg * 100)).padStart(3) + '%').join('\n'),
+    '',
+    'Recorded scheduled runs: ' + sv(jobs),
+    'Recorded app reads: ' + sv(apps),
+    'Job from 7 am to 11 pm: ' + runs + ' runs a day x ' + (avg / 1000).toFixed(1) + ' s = about ' + Math.round(runs * avg / 60000) + ' min of the 90 min daily allowance'
+  ].join('\n'));
+}
+
+function warmHours_(d) { const h = Number(Utilities.formatDate(d, CONFIG.TIMEZONE || Session.getScriptTimeZone(), 'H')); return h >= WARM.FROM && h < WARM.TO; }
+
+function buildAndStore_(src) {
+  const t0 = Date.now();
   SpreadsheetApp.flush();
-  return JSON.stringify(buildAppData_());
+  const d = buildAppData_();
+  const ms = Date.now() - t0;
+  try { d.appUrl = ScriptApp.getService().getUrl(); } catch (e) {}   // lets the app offer "Reopen Vault" after a dropped connection
+  d.readAt = new Date().toISOString(); d.readMs = ms; d.readBy = src;
+  const json = JSON.stringify(d);
+  writeWarm_(json, d.readAt);
+  logRead_(src, ms);
+  return { json, ms };
+}
+
+// The script cache holds at most 100 KB a value, so the copy is stored in numbered parts under a version tag.
+function writeWarm_(json, readAt) {
+  try {
+    const c = CacheService.getScriptCache(), v = String(Date.now()), n = Math.ceil(json.length / WARM.CHUNK), parts = {};
+    for (let i = 0; i < n; i++) parts['vw_' + v + '_' + i] = json.slice(i * WARM.CHUNK, (i + 1) * WARM.CHUNK);
+    c.putAll(parts, WARM.TTL);
+    c.put('vw_meta', JSON.stringify({ v, n, at: Number(v), readAt }), WARM.TTL);
+  } catch (e) { console.error('writeWarm_: ' + e.message); }
+}
+function readWarm_() {
+  try {
+    const c = CacheService.getScriptCache(), m = JSON.parse(c.get('vw_meta') || 'null'); if (!m) return null;
+    const keys = []; for (let i = 0; i < m.n; i++) keys.push('vw_' + m.v + '_' + i);
+    const got = c.getAll(keys); let s = '';
+    for (const k of keys) { if (got[k] == null) return null; s += got[k]; }
+    return { json: s, at: m.at, readAt: m.readAt };
+  } catch (e) { return null; }
+}
+function logRead_(src, ms) {
+  try {
+    const p = PropertiesService.getScriptProperties(), log = readLog_();
+    log.push({ t: Date.now(), src, ms }); p.setProperty('vault_readlog', JSON.stringify(log.slice(-WARM.LOG)));
+  } catch (e) {}
+}
+function readLog_() { try { return JSON.parse(PropertiesService.getScriptProperties().getProperty('vault_readlog') || '[]'); } catch (e) { return []; } }
+
+// Set by measureRead only: records how long each part of a read takes. Normal reads skip it.
+let PROFILE_ = null;
+function prof_(label, fn) {
+  if (!PROFILE_) return fn();
+  const t0 = Date.now(); PROFILE_.stack.push(0);
+  try { return fn(); }
+  finally {
+    const el = Date.now() - t0, inner = PROFILE_.stack.pop();
+    PROFILE_.parts.push([label, el - inner]);
+    if (PROFILE_.stack.length) PROFILE_.stack[PROFILE_.stack.length - 1] += el;
+  }
 }
 
 function buildAppData_() {
-  const ss = CONFIG.SPREADSHEET_ID ? SpreadsheetApp.openById(CONFIG.SPREADSHEET_ID) : SpreadsheetApp.getActive();
+  TABS_ = { list: null, v: {}, f: {} };
+  try { return buildAppDataNow_(); } finally { TABS_ = null; }
+}
+function buildAppDataNow_() {
+  const ss = prof_('Open the sheet', () => CONFIG.SPREADSHEET_ID ? SpreadsheetApp.openById(CONFIG.SPREADSHEET_ID) : SpreadsheetApp.getActive());
   const now = new Date(), issues = [];
-  const run = (label, fn, dflt) => { try { return fn(); } catch (e) { console.error(label + ': ' + (e.stack || e.message)); issues.push({ part: label, msg: e.message }); return dflt; } };
+  const run = (label, fn, dflt) => prof_(label, () => { try { return fn(); } catch (e) { console.error(label + ': ' + (e.stack || e.message)); issues.push({ part: label, msg: e.message }); return dflt; } });
 
-  const W = readWorth_(ss);
+  const W = prof_('Net worth tab', () => readWorth_(ss));
   const A = W.holdings.filter(h => h.g === 'Asset');
   const M = run('Markets', () => readMarkets_(ss), { list: [], cpi: null, repo: null });
   const X = run('Spend', () => readSpend_(ss, now), null);
   const I = run('Income and tax', () => readIncomeTax_(ss, now), null);
-  const closes = appCloses_(run('Daily closes', () => appReadLog_(ss), []), now);
+  const closes = prof_('Daily closes, sorting', () => appCloses_(run('Daily closes', () => appReadLog_(ss), []), now));
   // "Since last close" compares with the latest close from an earlier day, never with a reading taken earlier today.
   const todayKey = dayKey_(now.getTime()), past = closes.filter(c => c.k < todayKey);
   const d1 = past.length ? past[past.length - 1] : null;
@@ -1359,7 +1485,7 @@ function appTax_(ss, I, now) {
   }
   // Earlier years: the CoI tabs as the sheet has them.
   const cur = fyStart_(now);
-  ss.getSheets().filter(s => CONFIG.TABS.coi.test(s.getName())).map(s => ({ s, y: appFyOfName_(s.getName()) }))
+  sheets_(ss).filter(s => CONFIG.TABS.coi.test(s.getName())).map(s => ({ s, y: appFyOfName_(s.getName()) }))
     .filter(x => x.y != null && x.y !== cur).sort((a, b) => b.y - a.y)
     .forEach(({ s, y }) => { try { out.push(appPastCoi_(s, y)); } catch (e) { console.error(s.getName() + ': ' + e.message); } });
   return out;
@@ -1368,7 +1494,7 @@ function appFyOfName_(name) { const m = String(name).match(/(\d{2,4})\s*-\s*(\d{
 
 /** An earlier year's CoI tab, from its "Income heads" block down. Labels from A and B; the value is the last number in B to D. */
 function appPastCoi_(sh, y) {
-  const v = sh.getDataRange().getValues();
+  const v = vals_(sh);
   let start = v.findIndex(r => /^income heads/i.test(str_(r[0])));
   if (start < 0) start = 0;
   const rows = [], key = {};
@@ -1397,9 +1523,9 @@ function appPastCoi_(sh, y) {
 
 /** Every CoI tab's payslip register: earnings, deductions, gross, total deductions and net for each month with pay. */
 function appPayslips_(ss, now) {
-  return ss.getSheets().filter(s => CONFIG.TABS.coi.test(s.getName())).map(s => ({ s, y: appFyOfName_(s.getName()) })).filter(x => x.y != null)
+  return sheets_(ss).filter(s => CONFIG.TABS.coi.test(s.getName())).map(s => ({ s, y: appFyOfName_(s.getName()) })).filter(x => x.y != null)
     .sort((a, b) => b.y - a.y).map(({ s, y }) => {
-      const v = s.getDataRange().getValues(), hdr = monthHeader_(v, v.length);
+      const v = vals_(s), hdr = monthHeader_(v, v.length);
       if (!hdr) return null;
       const lc = hdr.cols[0].c - 1, rows = []; let sec = null;
       for (let r = hdr.r + 1; r < v.length; r++) {
@@ -1461,11 +1587,11 @@ function appRewards_(ss, W, now) {
   const out = { programmes: [], balances: [], expiring: [], diag: '' };
   // The ledger tab: named like "Rewards ledger", else any tab with a Provider column next to a points column.
   const isHdr = r => r.some(c => /^\s*provider\s*$/i.test(str_(c))) && r.some(c => /points?/i.test(str_(c)));
-  const tabs = ss.getSheets(), named = tabs.filter(s => CONFIG.TABS.ledger.test(s.getName()) || /reward/i.test(s.getName()));
+  const tabs = sheets_(ss), named = tabs.filter(s => CONFIG.TABS.ledger.test(s.getName()) || /reward/i.test(s.getName()));
   let sh = null, v = null, hr = -1;
   for (const t of named.concat(tabs.filter(s => named.indexOf(s) < 0))) {
     if (t.getName() === CONFIG.LOG_TAB) continue;
-    const vv = t.getDataRange().getValues(), h = vv.slice(0, 40).findIndex(isHdr);
+    const vv = vals_(t), h = vv.slice(0, 40).findIndex(isHdr);
     if (h >= 0) { sh = t; v = vv; hr = h; break; }
   }
   const today = startOfDay_(now);
@@ -1553,9 +1679,9 @@ function appRewards_(ss, W, now) {
 
 /** Loan schedule tab: the details block at the top, then the bank statement (date, details, debit, credit, balance). */
 function appLoan_(ss, W, now) {
-  const sh = ss.getSheets().find(s => CONFIG.TABS.loan.test(s.getName()));
+  const sh = sheets_(ss).find(s => CONFIG.TABS.loan.test(s.getName()));
   if (!sh) return null;
-  const v = sh.getDataRange().getValues();
+  const v = vals_(sh);
   const hr = v.findIndex(r => /post date/i.test(str_(r[0])));
   const meta = {};
   v.slice(0, hr < 0 ? v.length : hr).forEach(r => { const k = str_(r[0]); if (k && r[1] !== '' && r[1] != null) meta[k.toLowerCase()] = r[1]; });
@@ -1647,8 +1773,8 @@ function appInvest_(ss, W, A, ref) {
 /** Every asset holding's detail: the holdings row, its Portfolio row (cost, units, price) and its XIRR lots. */
 function appHoldings_(ss, W, A, I, ref, now) {
   const portV = (() => { try { return findSheet_(ss, CONFIG.TABS.portfolio).getDataRange().getValues(); } catch (e) { return null; } })();
-  const xirrSh = ss.getSheets().find(s => CONFIG.TABS.xirr.test(s.getName()));
-  const xV = xirrSh ? xirrSh.getDataRange().getValues() : null, xF = xirrSh ? xirrSh.getDataRange().getFormulas() : null;
+  const xirrSh = sheets_(ss).find(s => CONFIG.TABS.xirr.test(s.getName()));
+  const xV = xirrSh ? vals_(xirrSh) : null, xF = xirrSh ? forms_(xirrSh) : null;
   const fd = W.fd || 0.0625;
   const sr = I ? I.sel.sr : 0.1, marginal = 0.3 * (1 + sr) * 1.04;
   const ltcgUsed = I ? I.inc.ltcg : 0, exemptLeft = Math.max(0, 125000 - ltcgUsed);
@@ -1771,9 +1897,9 @@ function appEpf_(ss) {
       }
     }
   } catch (e) { console.error('EPF split: ' + e.message); }
-  const sh = ss.getSheets().find(s => /^epf$/i.test(s.getName()));
+  const sh = sheets_(ss).find(s => /^epf$/i.test(s.getName()));
   if (sh) {
-    const v = sh.getDataRange().getValues(), H = v[0].map(str_), col = re => H.findIndex(h => re.test(h));
+    const v = vals_(sh), H = v[0].map(str_), col = re => H.findIndex(h => re.test(h));
     const K = { m: col(/for month/i), d: col(/transaction date/i), t: col(/credit|debit/i), wages: col(/^epf wages/i), ee: col(/^employee$/i), er: col(/^employer$/i), pen: col(/^pension$/i), sum: col(/^sum$/i) };
     const lines = [];
     for (let r = 1; r < v.length; r++) {
@@ -1806,9 +1932,9 @@ const RATIO_BANDS_ = { sr: [0, 1, .2, 1, .1, .2], ef: [0, 12, 6, 12, 3, 6], lq: 
  * Premium Date, Coverage amount, Start date, End date, Status. Each person + type + provider is one policy, with a line per year.
  */
 function appInsPolicies_(ss, now) {
-  const sh = ss.getSheets().find(s => CONFIG.APP.INSURANCE_LOG.test(s.getName()));
+  const sh = sheets_(ss).find(s => CONFIG.APP.INSURANCE_LOG.test(s.getName()));
   if (!sh) return null;
-  const v = sh.getDataRange().getValues(), today = startOfDay_(now);
+  const v = vals_(sh), today = startOfDay_(now);
   // Dates typed as plain numbers (sheet serials) are read as dates too
   const asDate = x => x instanceof Date ? x : (typeof x === 'number' && x > 20000 && x < 80000 ? new Date(Math.round((x - 25569) * 864e5)) : parseLooseDate_(x));
   const blocks = [];
@@ -1853,8 +1979,8 @@ function appInsPolicies_(ss, now) {
 /** Insurance premiums paid: the insurer's row on every Expenses tab, month by month, plus an insurance log tab if one exists. */
 function appPremiums_(ss) {
   const out = [];
-  ss.getSheets().filter(sh => CONFIG.TABS.expenses.test(sh.getName())).forEach(sh => {
-    const v = sh.getDataRange().getValues(), hdr = monthHeader_(v, 8), y = appFyOfName_(sh.getName());
+  sheets_(ss).filter(sh => CONFIG.TABS.expenses.test(sh.getName())).forEach(sh => {
+    const v = vals_(sh), hdr = monthHeader_(v, 8), y = appFyOfName_(sh.getName());
     if (!hdr || !y) return;
     const lc = hdr.cols[0].c - 1;
     for (let r = hdr.r + 1; r < v.length; r++) {
@@ -1868,9 +1994,9 @@ function appPremiums_(ss) {
       });
     }
   });
-  const log = ss.getSheets().find(sh => CONFIG.APP.INSURANCE_LOG.test(sh.getName()));
+  const log = sheets_(ss).find(sh => CONFIG.APP.INSURANCE_LOG.test(sh.getName()));
   if (log) {
-    const v = log.getDataRange().getValues(), hr = v.slice(0, 20).findIndex(r => r.some(c => /date/i.test(str_(c))) && r.some(c => /amount|premium/i.test(str_(c))));
+    const v = vals_(log), hr = v.slice(0, 20).findIndex(r => r.some(c => /date/i.test(str_(c))) && r.some(c => /amount|premium/i.test(str_(c))));
     if (hr >= 0) {
       const H = v[hr].map(str_), col = re => H.findIndex(h => re.test(h));
       const K = { d: col(/date/i), a: col(/amount|premium/i), i: col(/insurer|provider|company|policy/i), n: col(/note|detail|plan|type/i) };
@@ -1902,7 +2028,7 @@ function appCheck_(ss, W, A, X, I, closes, now, R2) {
   // Insurance: the Insurance block on the Income & estimations tab
   const ins = [];
   try {
-    const sh = findSheet_(ss, CONFIG.TABS.estimations), v = sh.getDataRange().getValues();
+    const sh = findSheet_(ss, CONFIG.TABS.estimations), v = vals_(sh);
     const hr = v.findIndex(r => /^person$/i.test(str_(r[0])) && r.some(c => /^cover$/i.test(str_(c))));
     if (hr >= 0) {
       const H = v[hr].map(str_), col = re => H.findIndex(h => re.test(h));
@@ -1939,7 +2065,7 @@ function appCheck_(ss, W, A, X, I, closes, now, R2) {
   // Locker: details above the log, then each visit
   let locker = null;
   try {
-    const sh = findSheet_(ss, CONFIG.TABS.locker), v = sh.getDataRange().getValues();
+    const sh = findSheet_(ss, CONFIG.TABS.locker), v = vals_(sh);
     const hr = v.findIndex(r => /access date/i.test(str_(r[0])));
     const meta = v.slice(0, hr).filter(r => str_(r[0])).map(r => [str_(r[0]), r[1] instanceof Date ? dayKey_(r[1].getTime()) : (typeof r[1] === 'number' ? r[1] : str_(r[1]))]);
     const list = x => /^empty$/i.test(str_(x)) ? [] : str_(x).split(/\n+/).map(t => t.trim()).filter(Boolean);
@@ -1952,11 +2078,14 @@ function appCheck_(ss, W, A, X, I, closes, now, R2) {
   // Data checks: error cells in the tabs the app reads, as the sheet shows them, and the state of the daily closes
   const checks = [];
   const ERR = /^#(REF!|NAME\?|N\/A|VALUE!|DIV\/0!|ERROR!|NUM!)/;
-  ss.getSheets().filter(s => CONFIG.APP.CHECK_TABS.test(s.getName()) && s.getName() !== CONFIG.LOG_TAB && s.getName() !== CONFIG.REWARD_TAB).forEach(s => {
-    const rg = s.getDataRange(), v = rg.getValues(), shown = rg.getDisplayValues ? rg.getDisplayValues() : null, F = rg.getFormulas(), bad = [];
+  sheets_(ss).filter(s => CONFIG.APP.CHECK_TABS.test(s.getName()) && s.getName() !== CONFIG.LOG_TAB && s.getName() !== CONFIG.REWARD_TAB).forEach(s => {
+    const v = vals_(s), bad = [];
     v.forEach((row, r) => row.forEach((c, k) => {
+      if (typeof c !== 'string' || !ERR.test(c)) return;
       // Only cells that show an error in the sheet itself; a value the script reads mid-recalculation is not flagged.
-      if (typeof c === 'string' && ERR.test(c) && (!shown || ERR.test(String(shown[r][k])))) bad.push({ a: appA1_(r, k), e: c, f: F[r] && F[r][k] ? String(F[r][k]).slice(0, 80) : '' });
+      // The shown text and the formula are fetched for these cells alone, which are rare, instead of for every cell of every tab.
+      const cell = s.getRange(r + 1, k + 1), shown = cell.getDisplayValue ? String(cell.getDisplayValue()) : c;
+      if (ERR.test(shown)) bad.push({ a: appA1_(r, k), e: c, f: String(cell.getFormula() || '').slice(0, 80) });
     }));
     if (bad.length) checks.push({ ok: false, n: s.getName(), sub: bad.length + ' cell' + (bad.length > 1 ? 's' : '') + ' showing an error', cells: bad.slice(0, 20) });
   });
@@ -1975,9 +2104,9 @@ function appCheck_(ss, W, A, X, I, closes, now, R2) {
  * its payments, its price now, a monthly equivalent, the next renewal and every price change.
  */
 function appSubs_(ss, now) {
-  const sh = ss.getSheets().find(s => CONFIG.TABS.subs.test(s.getName()));
+  const sh = sheets_(ss).find(s => CONFIG.TABS.subs.test(s.getName()));
   if (!sh) return null;
-  const v = sh.getDataRange().getValues(), today = startOfDay_(now), todayK = dayKey_(today.getTime());
+  const v = vals_(sh), today = startOfDay_(now), todayK = dayKey_(today.getTime());
   const hr = v.slice(0, 10).findIndex(r => r.some(c => /^(entity|service|name|payee)$/i.test(str_(c))) && r.some(c => /total|amount/i.test(str_(c))));
   if (hr < 0) throw new Error('No heading row with Entity and Total');
   const H = v[hr].map(c => str_(c).toLowerCase()), col = (re, not) => H.findIndex(h => re.test(h) && !(not && not.test(h)));
