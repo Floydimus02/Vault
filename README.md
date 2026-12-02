@@ -5,6 +5,8 @@
 
 One question. One number. Few people can answer it.
 
+<a href="https://github.com/Floydimus02/Vault/stargazers"><img src="https://img.shields.io/github/stars/Floydimus02/Vault?style=social" alt="GitHub stars"></a>
+
 You know ₹63,753 sits in your savings account. You don't know what it earns.
 
 Three years ago you opened an FD because someone said *build an emergency fund*. It renews itself. It no longer beats inflation.
@@ -97,7 +99,7 @@ Prefer your inbox to an app? I write to you. Net worth, what moved, what needs y
 
 ## Calm to look at
 
-Managing money is taxing. Sometimes literally.
+Money is taxing. Sometimes literally.
 
 Inflation runs hot. Markets swing. Growth stalls. Every app flashes red, and every number feels like bad news.
 
@@ -118,7 +120,6 @@ White space, one typeface, one accent. Nothing else competes for your attention.
 
 The demo runs on made-up money. Yours will hit harder.
 
-<a href="https://github.com/Floydimus02/Vault/stargazers"><img src="https://img.shields.io/github/stars/Floydimus02/Vault?style=social" alt="GitHub stars"></a>
 <br>
 
 ## Get started
