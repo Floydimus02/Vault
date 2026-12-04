@@ -265,14 +265,15 @@ function readMarkets_(ss) {
   const v = findSheet_(ss, CONFIG.TABS.portfolio).getDataRange().getValues();
   const WANT = [
     ['Nifty 50', /^nifty 50$/i, 'idx'], ['Nasdaq 100', /^nasdaq 100$/i, 'idx'],
-    ['USD/INR', /^usd$/i, 'fx'], ['EUR/INR', /^eur$/i, 'fx'], ['GBP/INR', /^gbp$/i, 'fx'],
+    // Currencies: the first name is the key the daily log stores; the last is what the app and the letter show
+    ['USD/INR', /^usd$/i, 'fx', 'US dollar'], ['EUR/INR', /^eur$/i, 'fx', 'Euro'], ['GBP/INR', /^gbp$/i, 'fx', 'British pound'],
     ['Gold 24K · 10 g', /^gold\s*-\s*24k$/i, 'inr'], ['Gold 22K · 10 g', /^gold\s*-\s*22k$/i, 'inr'], ['Silver 999 · kg', /^silver\s*-\s*999k?$/i, 'inr'],
     ['Crude oil · barrel', /^(crude(\s*oil)?|brent(\s*crude)?|wti(\s*crude)?)(\s*[-·(]?\s*(brent|wti|usd|\$)\)?)?$/i, 'usd']
   ];
   const list = []; let cpi = null, repo = null, cpiDate = null, repoDate = null;
   for (let r = 0; r < v.length; r++) for (let c = 0; c < v[r].length; c++) {
     const s = str_(v[r][c]);
-    WANT.forEach(([label, re, kind]) => { if (re.test(s)) { const val = num_(v[r][c + 1]); if (!isNaN(val)) list.push({ label, kind, val, dayPct: kind === 'idx' ? num_(v[r][c + 3]) : NaN }); } });
+    WANT.forEach(([label, re, kind, name]) => { if (re.test(s)) { const val = num_(v[r][c + 1]); if (!isNaN(val)) list.push({ label, name: name || label, kind, val, dayPct: kind === 'idx' ? num_(v[r][c + 3]) : NaN }); } });
     if (/^inflation$/i.test(s)) { const a = num_((v[r + 1] || [])[c + 2]), b = num_(v[r][c + 2]); cpi = !isNaN(a) && a < 1 ? a : (!isNaN(b) && b < 1 ? b : null);
       const da = (v[r + 1] || [])[c + 1], db = v[r][c + 1]; cpiDate = cpi === a && da instanceof Date ? da : (db instanceof Date ? db : null); }
     if (/^repo rate$/i.test(s)) { const x = num_((v[r + 1] || [])[c]); if (!isNaN(x)) { repo = x; const d = (v[r + 1] || [])[c - 1]; repoDate = d instanceof Date ? d : null; } }
@@ -745,7 +746,7 @@ function renderEmail_(o) {
     const rows = M.list.map(x => {
       const p = ref.d1 && ref.d1.mkt[x.label];
       const lvl = x.kind === 'inr' ? inr_(x.val) : x.kind === 'fx' ? '₹' + x.val.toFixed(2) : x.kind === 'usd' ? '$' + x.val.toFixed(2) : num2_(x.val);
-      return [x.label, lvl, p != null ? pctDelta_((x.val - p) / p, x.kind === 'fx' || /crude/i.test(x.label)) : ''];
+      return [x.name || x.label, lvl, p != null ? pctDelta_((x.val - p) / p, x.kind === 'fx' || /crude/i.test(x.label)) : ''];
     }).concat([['Inflation', pct_(M.cpi, 2), ''], ['RBI repo rate', pct_(M.repo, 2), '']].filter(r => r[1] !== '—'));
     const keep = [0, 1, 2].filter(i => i < 2 || rows.some(r => r[i] !== ''));
     S_.markets = section_('Markets', (ref.d1 ? `<div style="font-size:13px;color:${C.muted};margin:-6px 0 10px">Change against the ${closeOf(ref.d1)}</div>` : '')
@@ -1334,7 +1335,7 @@ function appHome_(W, A, M, closes, ref, loan, now) {
   const series = past.filter(c => c.k >= yearAgo).map(c => ({ k: c.k, nw: Math.round(c.nw) })).concat([{ k: todayKey, nw: Math.round(W.nw), live: true }]);
   const markets = M.list.map(x => {
     const p = d1 && d1.mkt ? d1.mkt[x.label] : null;
-    return { label: x.label, kind: x.kind, val: x.val, pct: p != null && p ? (x.val - p) / p : (isNaN(x.dayPct) ? null : x.dayPct), ch: appChanges_(x.val, e => e.mkt ? e.mkt[x.label] : null, ref) };
+    return { label: x.label, name: x.name, kind: x.kind, val: x.val, pct: p != null && p ? (x.val - p) / p : (isNaN(x.dayPct) ? null : x.dayPct), ch: appChanges_(x.val, e => e.mkt ? e.mkt[x.label] : null, ref) };
   });
   if (M.cpi != null) markets.push({ label: 'Inflation', kind: 'pct', val: M.cpi, pct: null, asOf: M.cpiDate ? dayKey_(M.cpiDate.getTime()) : null });
   if (M.repo != null) markets.push({ label: 'RBI repo rate', kind: 'pct', val: M.repo, pct: null, asOf: M.repoDate ? dayKey_(M.repoDate.getTime()) : null });
