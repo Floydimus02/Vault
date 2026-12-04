@@ -537,7 +537,7 @@ function vHome() {
       var right = m.kind === 'pct' ? '<span class="small" style="text-align:right">' + (m.asOf ? 'as of ' + dayShort(m.asOf) : '') + '</span>'
         : p != null ? '<span style="display:flex;flex-direction:column;align-items:flex-end;gap:1px"><span class="num ' + cls(inv ? -p : p) + '" style="font-weight:600">' + pct(p, 2, true) + '</span>' + (since ? '<span class="small">' + since + '</span>' : '') + '</span>'
         : '<span class="small" style="text-align:right">—</span>';
-      return '<div class="grid3" style="padding:8px 0;border-bottom:1px solid var(--line);font-size:14px"><span style="display:flex;align-items:center;gap:8px;min-width:0">' + mktBadge(m.label) + '<span>' + esc(m.label) + '</span></span><span class="num" style="text-align:right">' + lvl + '</span>' + right + '</div>';
+      return '<div class="grid3" style="padding:8px 0;border-bottom:1px solid var(--line);font-size:14px"><span style="display:flex;align-items:center;gap:8px;min-width:0">' + mktBadge(m.label) + '<span>' + esc(m.name || m.label) + '</span></span><span class="num" style="text-align:right">' + lvl + '</span>' + right + '</div>';
     };
     var MG = [['Indices', function (m) { return m.kind === 'idx'; }], ['Currencies', function (m) { return m.kind === 'fx'; }], ['Commodities', function (m) { return m.kind === 'inr' || m.kind === 'usd'; }], ['Rates', function (m) { return m.kind === 'pct'; }]], placed = [];
     MG.forEach(function (g) {
