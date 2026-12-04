@@ -14,12 +14,12 @@
 :root{--bg:#FFFFFF;--card:#F0F3F8;--well:#FFFFFF;--ink:#050A1A;--mute:#56637D;--line:#DCE2EB;--soft:#C9D1DD;--acc:#C4005A;--acc2:#E0127A;--pos:#0B7A5C;--posbg:#DDF4EC;--neg:#C42020;--negbg:#FDE4E4;--amber:#8A5800;--amberbg:#FCEFC7;--blue:#1F5BD8;--bluebg:#E3EEFF;--chip:#F0F3F8;--proj:#E4E8EF;--projb:#B8C0CC;--scrim:rgba(5,10,26,.45);--shadow:0 8px 24px rgba(5,10,26,.08)}
 html.dark{--bg:#0A0A0C;--card:#17171B;--well:#232329;--ink:#F5F6F8;--mute:#9AA3B2;--line:#2B2B32;--soft:#3A3A44;--acc:#E0007A;--acc2:#F0359A;--pos:#4FD1A5;--posbg:#10302A;--neg:#FF8A80;--negbg:#3A1717;--amber:#F2B53A;--amberbg:#3A2C0E;--blue:#8AB4FF;--bluebg:#162545;--chip:#1F1F24;--proj:#1F1F24;--projb:#45454F;--scrim:rgba(0,0,0,.6);--shadow:0 8px 24px rgba(0,0,0,.4)}
 *{box-sizing:border-box}
-html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:Inter,'Helvetica Neue',Helvetica,Arial,sans-serif;-webkit-text-size-adjust:100%;-webkit-font-smoothing:antialiased}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:Inter,'Helvetica Neue',Helvetica,Arial,sans-serif;-webkit-text-size-adjust:100%;text-size-adjust:100%;-webkit-font-smoothing:antialiased}
 body{display:flex;justify-content:center}
 a{color:inherit;text-decoration:none}
 button{font:inherit;color:inherit}
 .ms{font-family:'Material Symbols Outlined';font-weight:300;font-style:normal;font-size:22px;line-height:1;display:inline-block;white-space:nowrap;font-feature-settings:'liga';font-variation-settings:'wght' 300;-webkit-font-smoothing:antialiased}
-.app{width:100%;max-width:480px;height:100dvh;position:relative;overflow:hidden;display:flex;flex-direction:column;background:var(--bg)}
+.app{width:100%;max-width:480px;height:var(--apph, 100dvh);position:relative;overflow:hidden;display:flex;flex-direction:column;background:var(--bg)}
 @media (min-width:600px){.app{border-left:1px solid var(--line);border-right:1px solid var(--line)}}
 header.top{display:flex;align-items:center;justify-content:space-between;padding:12px 8px 10px 16px;flex:none;border-bottom:1px solid var(--line)}
 header.top.back{padding-left:6px}
@@ -306,6 +306,24 @@ var lt = setInterval(function () {
   e.classList.add('out'); setTimeout(function () { li = (li + 1) % LMSG.length; e.textContent = LMSG[li]; e.classList.remove('out'); }, 250);
 }, 1800);
 syncBlobs();
+
+/* ---------- Fit narrow screens ---------- */
+// Vault is laid out for a 390-pixel-wide screen. Phones set to a larger display size report fewer pixels (often 360),
+// which made labels wrap. Below 390, the whole app scales down evenly, so it looks the same as on a 390-wide screen.
+var FIT_WIDTH = 390, ZOOM = 1;
+function fitWidth() {
+  var w = Math.min(window.innerWidth || FIT_WIDTH, document.documentElement.clientWidth || FIT_WIDTH);
+  var z = w < FIT_WIDTH ? Math.round(w / FIT_WIDTH * 1000) / 1000 : 1;
+  var r = document.documentElement;
+  // Scaled down, the app's own height is set so it still fills the screen exactly.
+  r.style.setProperty('--apph', z === 1 ? '100dvh' : (window.innerHeight / z) + 'px');
+  if (z === ZOOM) return;
+  ZOOM = z;
+  r.style.zoom = z === 1 ? '' : String(z);
+}
+fitWidth();
+window.addEventListener('resize', fitWidth);
+window.addEventListener('orientationchange', fitWidth);
 
 /* ---------- Data ---------- */
 var SEARCH_TOP = false;   // true puts the search field at the top inside Apps Script
@@ -1427,7 +1445,7 @@ function render() {
 // so the suggestions never slide out of view and scrolling them never pulls focus from the search field.
 function fitViewport() {
   var a = document.getElementById('app'), vv = window.visualViewport; if (!a) return;
-  if (S.searchOpen && vv) { a.style.height = vv.height + 'px'; if (window.scrollY || vv.offsetTop) window.scrollTo(0, 0); }
+  if (S.searchOpen && vv) { a.style.height = (vv.height / (ZOOM || 1)) + 'px'; if (window.scrollY || vv.offsetTop) window.scrollTo(0, 0); }
   else a.style.height = '';
 }
 if (window.visualViewport) { visualViewport.addEventListener('resize', function () { if (S.searchOpen) fitViewport(); }); visualViewport.addEventListener('scroll', function () { if (S.searchOpen) fitViewport(); }); }
