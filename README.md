@@ -2,7 +2,6 @@
 <img src="assets/banner-dark.png#gh-dark-mode-only" alt="Vault: a ledger in a letter">
 
 <a href="https://github.com/Floydimus02/Vault/stargazers"><img src="https://img.shields.io/github/stars/Floydimus02/Vault?style=social" alt="GitHub stars"></a>
-
 ### How much are you worth?
 
 One question. One number. Few people can answer it.
@@ -121,9 +120,7 @@ White space, one typeface, one accent. Nothing else competes for your attention.
 The demo runs on made-up money. Yours will hit harder.
 
 <a href="https://github.com/Floydimus02/Vault/stargazers"><img src="https://img.shields.io/github/stars/Floydimus02/Vault?style=social" alt="GitHub stars"></a>
-
 <br>
-
 ## Get started
 
 You need a Google account and about 15 minutes.
