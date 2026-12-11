@@ -36,7 +36,8 @@ I show you the leak. You pull the lever.
 
 ## Home: I tell you where you stand
 
-- **Your net worth, every morning.** I log it at midnight and set it against yesterday, last week, last month, last year. If nothing has moved, I tell you since when.
+- **Your net worth, every morning.** I log it at midnight and set it against yesterday, last week, last month, last year.
+- **How far to your target.** Set a target and a date on **Net worth**. I show what's left to go, how much of the time has passed, and what it takes each month.
 - **The markets that touch you.** Gold, silver, the dollar, crude. Read the way they hit your pocket: red when they cost you, green when they help.
 - **A warning before the bill.** An EMI account running thin. A renewal next week. An advance tax instalment due. You hear it from me first.
 
@@ -110,6 +111,7 @@ Not here.
 - **Rounded where you glance, exact where you check.** ₹1.84 Cr on the surface. Every rupee when you tap.
 - **Private in a tap.** The eye hides every large amount: on the metro, at the office, at the family dinner.
 - **Made for one thumb.** Details rise as sheets. Back returns you exactly where you were. Light or dark, as your eyes prefer.
+- **Explanations when you want them.** How a figure is worked out sits behind the ⓘ beside each card's title, not on the card.
 
 White space, one typeface, one accent. Nothing else competes for your attention.
 
