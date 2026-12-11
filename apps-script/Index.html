@@ -518,21 +518,21 @@ function vHome() {
     o += '<p class="note">' + (R === 'y' ? 'Each point is net worth at the last log of the month; this month is today\'s value.' : 'Each point is net worth logged at midnight; today is the live value.') + '</p>';
   } else o += '<p class="note" style="margin:0">Fills in from the midnight log. Two ' + (R === 'y' ? 'month ends' : 'days') + ' are needed for a line.</p>';
   o += '</section>';
-  // Markets: grouped, with a period switch. 1D is against the last close, or the last close where the value was different.
+  // Markets: grouped, with a period switch. 1D is each market against its own previous close (index session, previous day for currencies,
+  // last night's record for gold, silver and crude). 7D, 30D and 1Y are against the midnight record nearest that date.
   if (H.markets.length) {
     var MR = per();
     var refK = null;
-    H.markets.some(function (m) { var c = m.ch && m.ch[MR]; if (c && !c.held) { refK = c.k; return true; } return false; });
+    if (MR !== 'd') H.markets.some(function (m) { var c = m.ch && m.ch[MR]; if (c && c.k && !c.held) { refK = c.k; return true; } return false; });
     o += '<section class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding-bottom:10px"><h2 class="ttl">Markets</h2><span class="small">' + PER[MR] + '</span></div>';
-    o += '<div class="lead" style="margin-top:0">' + (refK ? 'Change against the ' + dayShort(refK) + ' close' : MR === 'd' ? (H.marketsAgainst ? 'Change against the ' + dayShort(H.marketsAgainst) + ' close' : 'Day change') : PER[MR] + ' fills in once the midnight log goes back ' + PERNEED[MR]) + '</div>';
+    o += '<div class="lead" style="margin-top:0">' + (MR === 'd' ? 'Each against its own previous close' : refK ? 'Change against the ' + dayShort(refK) + ' close' : PER[MR] + ' fills in once the midnight log goes back ' + PERNEED[MR]) + '</div>';
     o += '<div class="grid3" style="padding-bottom:6px;border-bottom:1px solid var(--line)"><span></span><span class="th" style="text-align:right">Level</span><span class="th" style="text-align:right">Change</span></div>';
     var mrow = function (m) {
       var lvl = m.kind === 'pct' ? pct(m.val, 2) : m.kind === 'inr' ? inr(m.val) : m.kind === 'fx' ? '₹' + m.val.toFixed(2) : m.kind === 'usd' ? '$' + m.val.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : m.val.toLocaleString('en-IN', { maximumFractionDigits: 2 });
       // Currencies and crude: a rise is bad news (the rupee weaker, oil dearer), so up is red and down is green
       var inv = m.kind === 'fx' || /crude/i.test(m.label), c = m.ch && m.ch[MR], p = null, since = '';
       if (m.kind !== 'pct') {
-        if (c && c.v) { p = (m.val - c.v) / Math.abs(c.v); if (c.held) since = 'Since ' + dayShort(c.k); }
-        else if (MR === 'd' && m.pct != null) p = m.pct;
+        if (c && c.v) { p = (m.val - c.v) / Math.abs(c.v); since = MR === 'd' ? (c.src ? 'vs ' + c.src : c.held ? 'Since ' + dayShort(c.k) : 'vs ' + dayShort(c.k) + ' close') : c.held ? 'Since ' + dayShort(c.k) : ''; }
       }
       var right = m.kind === 'pct' ? '<span class="small" style="text-align:right">' + (m.asOf ? 'as of ' + dayShort(m.asOf) : '') + '</span>'
         : p != null ? '<span style="display:flex;flex-direction:column;align-items:flex-end;gap:1px"><span class="num ' + cls(inv ? -p : p) + '" style="font-weight:600">' + pct(p, 2, true) + '</span>' + (since ? '<span class="small">' + since + '</span>' : '') + '</span>'

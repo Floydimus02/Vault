@@ -142,6 +142,16 @@ function recordDailyClose() {
   const W = readWorth_(ss);
   let M = { list: [] };
   try { M = readMarkets_(ss); } catch (e) { console.error('Markets: ' + e.message); }
+  // Web-fed prices (crude, gold, silver) can still be loading at midnight. Wait and read again for any the last close had.
+  try {
+    const prev = closesByDay_(readLog_(ss)).pop(), have = M.list.map(x => x.label);
+    const missing = prev ? Object.keys(prev.mkt).filter(l => have.indexOf(l) < 0 && l !== 'Inflation' && l !== 'RBI repo rate') : [];
+    for (let i = 0; i < 2 && missing.length; i++) {
+      Utilities.sleep(20000); SpreadsheetApp.flush();
+      readMarkets_(ss).list.forEach(x => { const j = missing.indexOf(x.label); if (j >= 0) { M.list.push(x); missing.splice(j, 1); } });
+    }
+    if (missing.length) console.warn('Close saved without: ' + missing.join(', '));
+  } catch (e) { console.error('Markets retry: ' + e.message); }
   upsertClose_(ss, toLogEntry_(new Date(), 'close', W, M));
   trackRewards_(ss, W, new Date());
 }
@@ -256,6 +266,12 @@ function readWorth_(ss) {
   // FD benchmark: the rate inside the "> FD?" formula
   let fd = null;
   if (K.fdCol >= 0) { const f = sh.getRange(hr + 2, K.fdCol + 1).getFormula(); const m = f && f.match(/([\d.]+)\s*%/); if (m) fd = Number(m[1]) / 100; }
+  // The home loan follows its statement: the latest balance and rate on the Loan schedule tab replace the typed figures
+  const lst = loanStatement_(ss);
+  if (lst && lst.bal != null) {
+    const lh = holdings.find(h => h.g === 'Liability' && /home loan|housing/i.test(h.name + ' ' + h.note)) || (holdings.filter(h => h.g === 'Liability').length === 1 ? holdings.find(h => h.g === 'Liability') : null);
+    if (lh) { lh.typed = lh.val; lh.val = lst.bal; lh.asOf = lst.k; if (lst.rate != null) lh.xirr = lst.rate; }
+  }
   const sumOf = (g, k) => sum_(holdings.filter(h => h.g === g).map(h => k === 'prev' ? (h.prev != null ? h.prev : h.val) : h.val));
   const assets = sumOf('Asset'), liab = sumOf('Liability');
   return { holdings, assets, liab, nw: assets - liab, sheetPrevNw: sumOf('Asset', 'prev') - sumOf('Liability', 'prev'), snapDate, target, targetDate, fd, excluded };
@@ -273,7 +289,16 @@ function readMarkets_(ss) {
   const list = []; let cpi = null, repo = null, cpiDate = null, repoDate = null;
   for (let r = 0; r < v.length; r++) for (let c = 0; c < v[r].length; c++) {
     const s = str_(v[r][c]);
-    WANT.forEach(([label, re, kind, name]) => { if (re.test(s)) { const val = num_(v[r][c + 1]); if (!isNaN(val)) list.push({ label, name: name || label, kind, val, dayPct: kind === 'idx' ? num_(v[r][c + 3]) : NaN }); } });
+    WANT.forEach(([label, re, kind, name]) => {
+      if (!re.test(s)) return;
+      const val = num_(v[r][c + 1]); if (isNaN(val)) return;
+      // Each market's own previous close, where the sheet has it: indices carry the session change (price − change = last session close);
+      // currencies carry the previous day's close. Gold, silver and crude have none here, so they fall back to the midnight record.
+      let prev = NaN, prevSrc = null;
+      if (kind === 'idx') { const ch = num_(v[r][c + 2]); if (!isNaN(ch)) { prev = val - ch; prevSrc = /nifty/i.test(label) ? 'NSE close' : /nasdaq/i.test(label) ? 'US close' : 'last close'; } }
+      if (kind === 'fx') { const p = num_(v[r][c + 2]); if (!isNaN(p) && p > 0) { prev = p; prevSrc = 'previous day'; } }
+      list.push({ label, name: name || label, kind, val, prev, prevSrc });
+    });
     if (/^inflation$/i.test(s)) { const a = num_((v[r + 1] || [])[c + 2]), b = num_(v[r][c + 2]); cpi = !isNaN(a) && a < 1 ? a : (!isNaN(b) && b < 1 ? b : null);
       const da = (v[r + 1] || [])[c + 1], db = v[r][c + 1]; cpiDate = cpi === a && da instanceof Date ? da : (db instanceof Date ? db : null); }
     if (/^repo rate$/i.test(s)) { const x = num_((v[r + 1] || [])[c]); if (!isNaN(x)) { repo = x; const d = (v[r + 1] || [])[c - 1]; repoDate = d instanceof Date ? d : null; } }
@@ -657,6 +682,11 @@ function upsertClose_(ss, e) {
   }
   appendLog_(ss, e);
 }
+/** The latest close that has a value for get(e); null when none does. */
+function lastWith_(closes, get) {
+  for (let i = closes.length - 1; i >= 0; i--) { const v = get(closes[i]); if (v != null && !isNaN(v)) return closes[i]; }
+  return null;
+}
 function closest_(log, t, tol) {
   let best = null, bd = Infinity;
   log.forEach(e => { const d = Math.abs(e.ts - t); if (d < bd && d <= tol) { bd = d; best = e; } });
@@ -744,13 +774,14 @@ function renderEmail_(o) {
   /* Markets */
   if (M.list.length) {
     const rows = M.list.map(x => {
-      const p = ref.d1 && ref.d1.mkt[x.label];
+      const b = x.prev > 0 ? null : lastWith_(closes, e => e.mkt ? e.mkt[x.label] : null), p = x.prev > 0 ? x.prev : b && b.mkt[x.label];
+      const note = x.prev > 0 ? 'against the ' + x.prevSrc : b ? 'against the ' + closeOf(b) : '';
       const lvl = x.kind === 'inr' ? inr_(x.val) : x.kind === 'fx' ? '₹' + x.val.toFixed(2) : x.kind === 'usd' ? '$' + x.val.toFixed(2) : num2_(x.val);
-      return [x.name || x.label, lvl, p != null ? pctDelta_((x.val - p) / p, x.kind === 'fx' || /crude/i.test(x.label)) : ''];
+      return [x.name || x.label, lvl, p != null ? pctDelta_((x.val - p) / p, x.kind === 'fx' || /crude/i.test(x.label)) + (note ? `<div style="color:${C.muted};font-size:11px">${note}</div>` : '') : ''];
     }).concat([['Inflation', pct_(M.cpi, 2), ''], ['RBI repo rate', pct_(M.repo, 2), '']].filter(r => r[1] !== '—'));
     const keep = [0, 1, 2].filter(i => i < 2 || rows.some(r => r[i] !== ''));
-    S_.markets = section_('Markets', (ref.d1 ? `<div style="font-size:13px;color:${C.muted};margin:-6px 0 10px">Change against the ${closeOf(ref.d1)}</div>` : '')
-      + table_(keep.map(i => ['', 'Level', 'Since close'][i]), rows.map(r => keep.map(i => r[i])), keep.map(i => i > 0)));
+    S_.markets = section_('Markets', `<div style="font-size:13px;color:${C.muted};margin:-6px 0 10px">Each market against its own previous close: indices at their last session, currencies at the previous day, gold, silver and crude at last night's record</div>`
+      + table_(keep.map(i => ['', 'Level', 'Day change'][i]), rows.map(r => keep.map(i => r[i])), keep.map(i => i > 0)));
   }
 
   /* Spend */
@@ -1177,7 +1208,7 @@ function measureRead() {
   const avg = tries.reduce((a, b) => a + b, 0) / tries.length, runs = (WARM.TO - WARM.FROM) * 12;
   const rows = Object.keys(parts).map(k => [k, parts[k].reduce((a, b) => a + b, 0) / tries.length]).sort((x, y) => y[1] - x[1]);
   const pad = (t, n) => (t + ' '.repeat(n)).slice(0, n);
-  const log = readLog_(), jobs = log.filter(x => x.src === 'job').map(x => x.ms), apps = log.filter(x => x.src === 'app').map(x => x.ms);
+  const log = readSpeedLog_(), jobs = log.filter(x => x.src === 'job').map(x => x.ms), apps = log.filter(x => x.src === 'app').map(x => x.ms);
   const sv = v => v.length ? (v.reduce((a, b) => a + b, 0) / v.length / 1000).toFixed(1) + ' s average over ' + v.length : 'none yet';
   Logger.log([
     'Full read, two tries: ' + tries.map(x => (x / 1000).toFixed(1) + ' s').join(', ') + '  (average ' + (avg / 1000).toFixed(1) + ' s)',
@@ -1226,11 +1257,11 @@ function readWarm_() {
 }
 function logRead_(src, ms) {
   try {
-    const p = PropertiesService.getScriptProperties(), log = readLog_();
+    const p = PropertiesService.getScriptProperties(), log = readSpeedLog_();
     log.push({ t: Date.now(), src, ms }); p.setProperty('vault_readlog', JSON.stringify(log.slice(-WARM.LOG)));
   } catch (e) {}
 }
-function readLog_() { try { return JSON.parse(PropertiesService.getScriptProperties().getProperty('vault_readlog') || '[]'); } catch (e) { return []; } }
+function readSpeedLog_() { try { return JSON.parse(PropertiesService.getScriptProperties().getProperty('vault_readlog') || '[]'); } catch (e) { return []; } }
 
 // Set by measureRead only: records how long each part of a read takes. Normal reads skip it.
 let PROFILE_ = null;
@@ -1292,33 +1323,25 @@ function appReadLog_(ss) {
     try { return dropExcluded_({ ts: new Date(r[0]).getTime(), slot: str_(r[1]), nw: Number(r[2]), assets: Number(r[3]), h: JSON.parse(r[5] || '{}'), cls: JSON.parse(r[6] || '{}'), mkt: JSON.parse(r[7] || '{}') }); } catch (e) { return null; }
   }).filter(Boolean).sort((a, b) => a.ts - b.ts);
 }
-/** One close a day, from the midnight closes; until there are two, falls back to the last row of each day. */
+/** One close a day, from the midnight closes only. Rows logged by emails or by hand are never used for comparisons. */
 function appCloses_(log, now) {
-  let c = closesByDay_(log);
-  if (c.length < 2) {
-    const byDay = {};
-    log.forEach(e => { const k = dayKey_(e.ts); if (!byDay[k] || byDay[k].ts < e.ts) byDay[k] = Object.assign({ k }, e); });
-    c = Object.keys(byDay).sort().map(k => byDay[k]);
-  }
-  return c.filter(e => e.ts <= now.getTime());
+  return closesByDay_(log).filter(e => e.ts <= now.getTime());
 }
 
 /**
  * One value against the daily closes, for 1D, 1W, 1M and 1Y. Each entry is { k: close day, v: value then }.
- * 1D is the latest close; when the value is the same as then (a holiday, a rate that moves twice a day),
- * it is the latest close where the value was different, marked held, so the page says "Since DD MMM".
+ * 1D has one rule: the live value against the last midnight close. An unchanged value shows as no change.
+ * Only when that close has no value for it (the source failed at midnight) is the latest close that has one used,
+ * marked held, so the page says "Since DD MMM".
  */
 function appChanges_(cur, get, ref, tol) {
-  const out = {}, t = tol || 1e-9;
+  const out = {};
   if (cur == null || isNaN(cur)) return out;
   const at = e => { if (!e) return null; const v = get(e); return v == null || isNaN(v) ? null : { k: e.k, v: Number(v) }; };
-  const same = v => Math.abs(cur - v) <= t;
   const d1 = at(ref.d1);
-  if (d1) {
-    out.d = d1;
-    if (same(d1.v)) {
-      for (let i = ref.past.length - 2; i >= 0; i--) { const x = at(ref.past[i]); if (x && !same(x.v)) { out.d = Object.assign(x, { held: true }); break; } }
-    }
+  if (d1) out.d = d1;
+  else if (ref.d1) {
+    for (let i = ref.past.length - 2; i >= 0; i--) { const x = at(ref.past[i]); if (x) { out.d = Object.assign(x, { held: true }); break; } }
   }
   [['w', ref.d7], ['m', ref.d30], ['y', ref.d365]].forEach(([id, e]) => { const x = at(e); if (x) out[id] = x; });
   return out;
@@ -1335,7 +1358,10 @@ function appHome_(W, A, M, closes, ref, loan, now) {
   const series = past.filter(c => c.k >= yearAgo).map(c => ({ k: c.k, nw: Math.round(c.nw) })).concat([{ k: todayKey, nw: Math.round(W.nw), live: true }]);
   const markets = M.list.map(x => {
     const p = d1 && d1.mkt ? d1.mkt[x.label] : null;
-    return { label: x.label, name: x.name, kind: x.kind, val: x.val, pct: p != null && p ? (x.val - p) / p : (isNaN(x.dayPct) ? null : x.dayPct), ch: appChanges_(x.val, e => e.mkt ? e.mkt[x.label] : null, ref) };
+    // 1D: the market's own previous close when the sheet has one; otherwise last night's record (gold, silver, crude)
+    const ch = appChanges_(x.val, e => e.mkt ? e.mkt[x.label] : null, ref);
+    if (x.prev > 0) ch.d = { v: x.prev, src: x.prevSrc };
+    return { label: x.label, name: x.name, kind: x.kind, val: x.val, pct: ch.d && ch.d.v ? (x.val - ch.d.v) / Math.abs(ch.d.v) : null, ch };
   });
   if (M.cpi != null) markets.push({ label: 'Inflation', kind: 'pct', val: M.cpi, pct: null, asOf: M.cpiDate ? dayKey_(M.cpiDate.getTime()) : null });
   if (M.repo != null) markets.push({ label: 'RBI repo rate', kind: 'pct', val: M.repo, pct: null, asOf: M.repoDate ? dayKey_(M.repoDate.getTime()) : null });
@@ -1678,27 +1704,63 @@ function appRewards_(ss, W, now) {
 
 /* ---------- Home loan ---------- */
 
-/** Loan schedule tab: the details block at the top, then the bank statement (date, details, debit, credit, balance). */
-function appLoan_(ss, W, now) {
+/** A statement date: a date cell, or text such as 05-12-2026, 05/12/2026, 5 Dec 2026, 05-Dec-26 or 2026-12-05. */
+function stmtDate_(x) {
+  if (x instanceof Date) return isNaN(x.getTime()) ? null : x;
+  const s = str_(x); if (!s) return null;
+  let m = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+  if (m) return new Date(+m[1], +m[2] - 1, +m[3]);
+  m = s.match(/^(\d{1,2})[\/\-. ](\d{1,2})[\/\-. ](\d{2,4})$/);
+  if (m) { const y = +m[3] < 100 ? 2000 + +m[3] : +m[3]; return new Date(y, +m[2] - 1, +m[1]); }
+  m = s.match(/^(\d{1,2})[\/\-. ]([A-Za-z]{3,9})[\/\-., ]+(\d{2,4})$/);
+  if (m) { const mo = 'janfebmaraprmayjunjulaugsepoctnovdec'.indexOf(m[2].slice(0, 3).toLowerCase()); if (mo >= 0) { const y = +m[3] < 100 ? 2000 + +m[3] : +m[3]; return new Date(y, mo / 3, +m[1]); } }
+  return null;
+}
+/** The Loan schedule tab's statement lines (date, details, debit, credit, balance), oldest first, with the details block above them. */
+function loanLines_(ss) {
   const sh = sheets_(ss).find(s => CONFIG.TABS.loan.test(s.getName()));
   if (!sh) return null;
   const v = vals_(sh);
   const hr = v.findIndex(r => /post date/i.test(str_(r[0])));
+  const lines = [];
+  for (let r = hr + 1; hr >= 0 && r < v.length; r++) {
+    const d = stmtDate_(v[r][0]) || stmtDate_(v[r][1]);
+    if (!d) continue;
+    lines.push({ d, k: dayKey_(d.getTime()), t: str_(v[r][2]).toUpperCase(), dr: num_(v[r][3]) || 0, cr: num_(v[r][4]) || 0, bal: num_(v[r][5]) });
+  }
+  lines.sort((a, b) => a.d - b.d);
+  return { v, hr, lines };
+}
+/** Latest outstanding and rate from the statement: the lowest balance on the last day with a balance, and the last rate change. */
+function loanStatement_(ss) {
+  let L; try { L = loanLines_(ss); } catch (e) { return null; }
+  if (!L || !L.lines.length) return null;
+  const withBal = L.lines.filter(l => !isNaN(l.bal) && l.bal > 0);
+  if (!withBal.length) return null;
+  const k = withBal[withBal.length - 1].k;
+  const bal = Math.min.apply(null, withBal.filter(l => l.k === k).map(l => l.bal));
+  let rate = null;
+  L.lines.forEach(l => { const m = l.t.match(/RATECHANGEDFM\s*([\d.]+)%\s*TO\s*([\d.]+)%/); if (m) rate = Number(m[2]) / 100; });
+  return { bal, k, rate };
+}
+
+
+/** Loan schedule tab: the details block at the top, then the bank statement (date, details, debit, credit, balance). */
+function appLoan_(ss, W, now) {
+  const LL = loanLines_(ss);
+  if (!LL) return null;
+  const v = LL.v, hr = LL.hr;
   const meta = {};
   v.slice(0, hr < 0 ? v.length : hr).forEach(r => { const k = str_(r[0]); if (k && r[1] !== '' && r[1] != null) meta[k.toLowerCase()] = r[1]; });
   const get = re => { const k = Object.keys(meta).find(x => re.test(x)); return k ? meta[k] : null; };
   const lh = W.holdings.find(h => h.g === 'Liability' && /home loan|housing/i.test(h.name + ' ' + h.note)) || W.holdings.find(h => h.g === 'Liability');
-  const rate = num_(get(/current roi|rate/)), emi = num_(get(/^emi amount/)), sanctioned = num_(get(/sanctioned amount/)) || num_(get(/disbursed/));
+  const stRate = (() => { let x = null; LL.lines.forEach(l => { const m = l.t.match(/RATECHANGEDFM\s*([\d.]+)%\s*TO\s*([\d.]+)%/); if (m) x = Number(m[2]) / 100; }); return x; })();
+  const rate = stRate != null ? stRate : num_(get(/current roi|rate/)), emi = num_(get(/^emi amount/)), sanctioned = num_(get(/sanctioned amount/)) || num_(get(/disbursed/));
   const out = { bank: null, provider: str_(get(/provisioning bank/)), sanctioned, disbursed: num_(get(/disbursed/)), tenure: num_(get(/^tenure/)), remainingSheet: num_(get(/remaining tenure/)),
     firstEmi: get(/first emi/) instanceof Date ? dayKey_(get(/first emi/).getTime()) : null, rate: isNaN(rate) ? (lh ? lh.xirr : null) : rate, emi: isNaN(emi) ? null : emi,
-    emiDay: CONFIG.EMI_GUARD ? CONFIG.EMI_GUARD.EMI_DAY : 5, debitFrom: str_(get(/nach debit from/)), outstanding: lh ? lh.val : null, name: lh ? lh.name : 'Home loan' };
+    emiDay: CONFIG.EMI_GUARD ? CONFIG.EMI_GUARD.EMI_DAY : 5, debitFrom: str_(get(/nach debit from/)), outstanding: lh ? lh.val : null, asOf: lh && lh.asOf ? lh.asOf : null, name: lh ? lh.name : 'Home loan' };
   // Statement → monthly EMIs, prepayments and rate changes
-  const lines = [];
-  for (let r = hr + 1; hr >= 0 && r < v.length; r++) {
-    const d = v[r][0] instanceof Date ? v[r][0] : v[r][1];
-    if (!(d instanceof Date)) continue;
-    lines.push({ d, k: dayKey_(d.getTime()), t: str_(v[r][2]).toUpperCase(), dr: num_(v[r][3]) || 0, cr: num_(v[r][4]) || 0, bal: num_(v[r][5]) });
-  }
+  const lines = LL.lines;
   const byDay = {};
   lines.forEach(l => (byDay[l.k] = byDay[l.k] || []).push(l));
   const events = [];
