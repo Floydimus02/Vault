@@ -1380,7 +1380,8 @@ function appHome_(W, A, M, closes, ref, loan, now) {
     const today = startOfDay_(now), left = Math.round((new Date(loan.nextDue) - today) / 864e5);
     if (left <= G.DAYS_BEFORE && loan.bank && loan.bank.bal < G.MIN) emiAlert = { left, bal: loan.bank.bal, min: G.MIN, emi: loan.emi, due: loan.nextDue, bank: loan.bank.name, critical: loan.bank.bal < loan.emi };
   }
-  return { nw: W.nw, nwCh: appChanges_(W.nw, e => e.nw, ref, 0.5), assets: W.assets, liab: W.liab, deltas, series, firstClose: closes.length ? closes[0].k : null, lastClose: d1 ? d1.k : null,
+  const target = W.target ? { v: W.target, k: W.targetDate ? dayKey_(W.targetDate.getTime()) : null, from: dayKey_(new Date(fyStart_(now), 3, 1).getTime()) } : null;
+  return { nw: W.nw, nwCh: appChanges_(W.nw, e => e.nw, ref, 0.5), assets: W.assets, liab: W.liab, target, deltas, series, firstClose: closes.length ? closes[0].k : null, lastClose: d1 ? d1.k : null,
     markets, marketsAgainst: d1 ? d1.k : null, movers, moveShare, shown, moverRule: CONFIG.APP.MOVERS.map(([lim, n]) => [isFinite(lim) ? lim : null, n]), emiAlert };
 }
 
@@ -1726,7 +1727,8 @@ function loanLines_(ss) {
   for (let r = hr + 1; hr >= 0 && r < v.length; r++) {
     const d = stmtDate_(v[r][0]) || stmtDate_(v[r][1]);
     if (!d) continue;
-    lines.push({ d, k: dayKey_(d.getTime()), t: str_(v[r][2]).toUpperCase(), dr: num_(v[r][3]) || 0, cr: num_(v[r][4]) || 0, bal: num_(v[r][5]) });
+    // Details are compared without spaces: banks write PRINCIPALREPAYMENTGLTO and PRINCIPAL REPAYMENT GL TO for the same thing
+    lines.push({ d, k: dayKey_(d.getTime()), t: str_(v[r][2]).toUpperCase().replace(/\s+/g, ''), dr: num_(v[r][3]) || 0, cr: num_(v[r][4]) || 0, bal: num_(v[r][5]) });
   }
   lines.sort((a, b) => a.d - b.d);
   return { v, hr, lines };
@@ -1758,7 +1760,7 @@ function appLoan_(ss, W, now) {
   const rate = stRate != null ? stRate : num_(get(/current roi|rate/)), emi = num_(get(/^emi amount/)), sanctioned = num_(get(/sanctioned amount/)) || num_(get(/disbursed/));
   const out = { bank: null, provider: str_(get(/provisioning bank/)), sanctioned, disbursed: num_(get(/disbursed/)), tenure: num_(get(/^tenure/)), remainingSheet: num_(get(/remaining tenure/)),
     firstEmi: get(/first emi/) instanceof Date ? dayKey_(get(/first emi/).getTime()) : null, rate: isNaN(rate) ? (lh ? lh.xirr : null) : rate, emi: isNaN(emi) ? null : emi,
-    emiDay: CONFIG.EMI_GUARD ? CONFIG.EMI_GUARD.EMI_DAY : 5, debitFrom: str_(get(/nach debit from/)), outstanding: lh ? lh.val : null, asOf: lh && lh.asOf ? lh.asOf : null, name: lh ? lh.name : 'Home loan' };
+    emiDay: (() => { const x = str_(get(/^emi date/)).match(/\d{1,2}/); return x ? Number(x[0]) : CONFIG.EMI_GUARD ? CONFIG.EMI_GUARD.EMI_DAY : 5; })(), debitFrom: str_(get(/nach debit from/)), outstanding: lh ? lh.val : null, asOf: lh && lh.asOf ? lh.asOf : null, name: lh ? lh.name : 'Home loan' };
   // Statement → monthly EMIs, prepayments and rate changes
   const lines = LL.lines;
   const byDay = {};
@@ -1766,7 +1768,11 @@ function appLoan_(ss, W, now) {
   const events = [];
   Object.keys(byDay).sort().forEach(k => {
     const ls = byDay[k], d = ls[0].d;
-    const prin = ls.filter(l => /PRINCIPALREPAYMENT/.test(l.t)), ach = prin.filter(l => /ACH/.test(l.t)), pre = prin.filter(l => !/ACH/.test(l.t) && l.cr > 0);
+    // EMI: a principal repayment by auto-debit, or the only principal repayment on an EMI date (the EMI day to 3 days after). Any other is a prepayment.
+    const prin = ls.filter(l => /PRINCIPALREPAYMENT/.test(l.t) && l.cr > 0), dd = d.getDate(), win = dd >= out.emiDay && dd <= out.emiDay + 3;
+    let ach = prin.filter(l => /ACH|NACH|ECS|AUTODEBIT|STANDINGINSTRUCTION/.test(l.t));
+    if (!ach.length && win && prin.length === 1) ach = prin;
+    const pre = prin.filter(l => ach.indexOf(l) < 0);
     const intr = sum_(ls.filter(l => /^INTERESTREPAYMENT/.test(l.t)).map(l => l.cr));
     const bals = ls.filter(l => /REPAYMENT/.test(l.t) && !isNaN(l.bal)).map(l => l.bal);
     const bal = bals.length ? Math.min.apply(null, bals) : null;
