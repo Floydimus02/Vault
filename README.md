@@ -1,11 +1,11 @@
 <img src="assets/banner-light.png#gh-light-mode-only" alt="Vault: a ledger in a letter">
 <img src="assets/banner-dark.png#gh-dark-mode-only" alt="Vault: a ledger in a letter">
 
+<a href="https://github.com/Floydimus02/Vault/stargazers"><img src="https://img.shields.io/github/stars/Floydimus02/Vault?style=social" alt="GitHub stars"></a>
+
 ### How much are you worth?
 
 One question. One number. Few people can answer it.
-
-<a href="https://github.com/Floydimus02/Vault/stargazers"><img src="https://img.shields.io/github/stars/Floydimus02/Vault?style=social" alt="GitHub stars"></a>
 
 You know ₹63,756 sits in your savings account. You don't know what it earns.
 
@@ -119,6 +119,8 @@ White space, one typeface, one accent. Nothing else competes for your attention.
 <a href="https://floydimus02.github.io/Vault/" target="_blank" rel="noopener"><b>Try the live demo →</b></a>
 
 The demo runs on made-up money. Yours will hit harder.
+
+<a href="https://github.com/Floydimus02/Vault/stargazers"><img src="https://img.shields.io/github/stars/Floydimus02/Vault?style=social" alt="GitHub stars"></a>
 
 <br>
 
