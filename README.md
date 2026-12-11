@@ -131,7 +131,8 @@ You need a Google account and about 15 minutes.
 Vault/
 ├── apps-script/
 │   ├── Code.gs        The engine: reads the sheet, sends the letter and serves the app
-│   └── Index.html     The app's page. Only needed for the app
+│   ├── Index.html     The app's page. Only needed for the app
+│   └── CrudePrice.gs  Optional: the Brent crude price for the Markets block
 ├── template/
 │   └── Vault-template.xlsx    The sheet to start from, filled with made-up data
 ├── PROMPT.md          Adapts Code.gs to a sheet laid out differently
@@ -181,6 +182,16 @@ Or run `setupWarmTrigger` once instead of adding `warmAppData` by hand; it creat
 **6. Put your money in**
 1. Replace the example rows with yours, tab by tab. Keep the tab names, headings and row labels; the script finds everything by them. Delete any tab you don't need and its section disappears.
 2. For live prices, use formulas such as `=GOOGLEFINANCE("INDEXNSE:NIFTY_50")` in the Markets block on **Portfolio**, and `=GOOGLEFINANCE("NSE:ITC")` in each holding's **Current Price**.
+3. Keep each market's previous close beside its price, so its day change matches the market's own: for an index, its change (`=GOOGLEFINANCE("INDEXNSE:NIFTY_50","CHANGE")`) in the next cell; for a currency, the previous day's close (`=INDEX(GOOGLEFINANCE("CURRENCY:USDINR","price",TODAY()-1,TODAY(),"Daily"),2,2)`).
+
+**7. Optional: crude oil**
+
+Google Finance has no crude price. [`CrudePrice.gs`](apps-script/CrudePrice.gs) fetches Brent from [OilPriceAPI](https://www.oilpriceapi.com) and writes it beside the **Crude** label on **Portfolio**. A sheet formula can't do this: the API wants the key in a request header, which `IMPORTDATA` can't send.
+
+1. In Apps Script, click **+** next to Files → **Script**, name it `CrudePrice`, paste in the file and save.
+2. **Project Settings** (gear icon) → **Script properties** → add `OILPRICE_KEY` with your OilPriceAPI key. The key stays out of the sheet.
+3. Choose `testCrude` and click **Run**. The log says whether the key works.
+4. Run `setupCrudeTrigger` once. It refreshes the price every hour: 24 requests a day, inside the free plan's 50.
 
 ## Day to day
 
@@ -190,6 +201,8 @@ Or run `setupWarmTrigger` once instead of adding `warmAppData` by hand; it creat
 |---|---|
 | Net worth snapshot | Every night at midnight |
 | Prices and NAVs | As `GOOGLEFINANCE` refreshes |
+| Crude oil | Every hour, if `CrudePrice.gs` is set up |
+| Home loan balance and rate | From the latest lines on **Loan schedule**, each time the sheet is read. No need to retype them on **Net worth** |
 | Every figure, ratio and estimate | Each time you open the app, and while it's open (below) |
 | The letter | On your schedule |
 
@@ -205,13 +218,28 @@ Or run `setupWarmTrigger` once instead of adding `warmAppData` by hand; it creat
 
 Refreshes pause while search or a detail sheet is open, so nothing moves under your finger. Your last figures are kept in your phone's browser storage, for this app only.
 
+**What each change is measured against**
+
+Every market keeps its own hours, so a day's change follows each one's own previous close. Each row in the app says what it is against.
+
+| Item | 1D against | From |
+|---|---|---|
+| Nifty 50 | NSE's last session close | Price and change on **Portfolio** |
+| Nasdaq 100 | The last US session close | Price and change on **Portfolio** |
+| US dollar, euro, pound | The previous day's close | Price and previous close on **Portfolio** |
+| Gold, silver, crude | Last night's record | The midnight snapshot, as their sources give no previous close |
+| Net worth, holdings, movers | Last night's record | The midnight snapshot |
+| 7D, 30D, 1Y, for everything | The midnight record nearest that date | The midnight snapshot |
+
+A market that's closed keeps showing its last session's move, as the exchange does. If a price was missing from last night's record, the change is shown against the latest night that has it, marked **Since** with the date. Emails and manual runs never serve as a comparison point.
+
 **You update**
 
 | Cadence | What | Where |
 |---|---|---|
 | Monthly | Payslip | **CoI**, the month's column |
 | Monthly | Spend | **Expenses**, the month's column |
-| Monthly | Loan statement lines | **Loan schedule** |
+| Monthly | Loan statement lines, pasted as they come. Dates can be dates or text such as `05 Dec 2026` | **Loan schedule** |
 | Monthly | EPF passbook | **EPF** |
 | When it happens | A buy or sell | Its block on **XIRR**, and its units on **Portfolio** |
 | When it happens | Dividend, SGB coupon or REIT payout | **Dividends & payouts** |
