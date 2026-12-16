@@ -37,7 +37,7 @@ main{flex:1;overflow-y:auto;padding:14px 14px 28px;display:flex;flex-direction:c
 .sh{font-size:12px;font-weight:600;letter-spacing:.4px;text-transform:uppercase;color:var(--mute);margin:0}
 .th{font-size:11px;font-weight:600;letter-spacing:.4px;text-transform:uppercase;color:var(--mute)}
 .note{font-size:13px;color:var(--mute);margin:10px 0 0;line-height:1.45}
-.ttl .info{width:44px;height:44px;margin:-12px -10px -12px auto}
+.ttl .info{width:40px;height:40px;margin:-12px -10px -12px -4px;flex:none}.ttl .info.far{margin-left:auto}
 .ttl .info .ms{font-size:18px;color:var(--mute)}
 .sbody .note+.note{margin-top:12px}
 .tbl{font-size:12.5px;font-weight:600;color:var(--acc)}
@@ -51,12 +51,13 @@ main{flex:1;overflow-y:auto;padding:14px 14px 28px;display:flex;flex-direction:c
 .vt .el{position:absolute;top:0;bottom:0;background:repeating-linear-gradient(135deg,var(--acc) 0 2px,transparent 2px 5px);opacity:.55}
 .vt .trk i{position:absolute;top:-3px;bottom:-3px;width:2px;margin-left:-1px;background:var(--card);box-shadow:0 0 0 1px var(--mute)}
 .vt em{position:absolute;top:-4px;bottom:-4px;width:2px;margin-left:-1px;border-radius:1px;background:var(--ink)}
-.vt .mk{position:relative;height:30px;margin-top:6px}.vt .mk span{position:absolute;transform:translateX(-50%);text-align:center;font-size:11px;line-height:1.3;color:var(--mute);white-space:nowrap}.vt .mk span:last-child{transform:translateX(-100%);text-align:right}
+.vt .mk{position:relative;height:30px;margin-top:6px}.vt .mk span{position:absolute;transform:translateX(-50%);text-align:center;font-size:11px;line-height:1.3;color:var(--mute);white-space:nowrap}.vt .mk span:last-child{transform:translateX(-100%);text-align:right}.vt .mk span.g0{transform:none;text-align:left}.vt .trk i:first-of-type{margin-left:0}
 .vkey{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:var(--mute)}.vkey span::before{content:"";display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px;vertical-align:-1px;background:var(--acc)}.vkey span.u::before{background:repeating-linear-gradient(135deg,var(--acc) 0 2px,transparent 2px 4px);opacity:.55}
-.tln .s{display:grid;grid-template-columns:16px minmax(0,1fr) auto;gap:2px 10px;padding:8px 0;font-size:14px;align-items:baseline;border-top:1px solid var(--line)}.tln .s i{width:10px;height:10px;border-radius:50%;border:2px solid var(--acc);align-self:center}.tln .s.done i{background:var(--acc)}.tln .s b{white-space:nowrap}.tln .s small{grid-column:2/-1;font-size:12px;color:var(--mute)}
+.tln .s{display:grid;grid-template-columns:16px minmax(0,1fr) auto;gap:10px;padding:9px 0;font-size:14px;align-items:start;border-top:1px solid var(--line)}.tln .s i{width:10px;height:10px;border-radius:50%;border:2px solid var(--acc);margin-top:5px}.tln .s.done i{background:var(--acc)}.tln .s.g i{background:var(--card);border-style:dashed}.tln .tlL,.tln .tlR{display:flex;flex-direction:column;gap:3px}.tln .tlR{align-items:flex-end;text-align:right}.tln b{white-space:nowrap}.tln small{font-size:12px;color:var(--mute)}
 .wr{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) minmax(0,1fr);gap:8px;padding:7px 0;font-size:13px;border-top:1px solid var(--line)}.wr.h{border-top:0;font-size:12px;color:var(--mute)}.wr>*:not(:first-child){text-align:right}.wr b{white-space:nowrap}.wr i{font-style:normal;font-size:11px;color:var(--mute)}
 .er{display:flex;justify-content:space-between;gap:10px;padding:8px 0;font-size:14px;border-top:1px solid var(--line)}.er span{display:grid}.er i{font-style:normal;font-size:12px;color:var(--mute)}.er .r{text-align:right}.er b{white-space:nowrap;font-weight:600}
 .fx{margin:4px 0 6px;padding:10px 12px;border-radius:10px;background:var(--chip);font-weight:600;font-size:15px}
+.hst{grid-template-columns:repeat(3,minmax(0,1fr));margin-top:8px}
 .ins{font-size:14px;line-height:1.45;color:var(--ink);margin:8px 0 0;padding-top:10px;border-top:1px solid var(--line)}
 .bl{margin:8px 0 0}
 .bl>div{display:grid;gap:3px;padding:12px 0;border-top:1px solid var(--line);line-height:1.4}
@@ -293,7 +294,7 @@ nav.tabs button.on .ms{font-variation-settings:'wght' 500}
 (function () {
 'use strict';
 /* ---------- State ---------- */
-var INFO = [];
+var INFO = [], HDET = '';
 var D = null, S = { tab: 'home', page: null, hid: null, sheet: null, taxFy: 0, payFy: 0, payMode: 'm', payMonth: null, alloc: 'fn', openType: null, loanView: 'now', spendView: 'm', earnView: 'y', nwRange: 'w', q: '', searchOpen: false, phI: 0 };
 var LS = { get: function (k, d) { try { var v = localStorage.getItem('vault_' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
   set: function (k, v) { try { localStorage.setItem('vault_' + k, JSON.stringify(v)); } catch (e) {} } };
@@ -452,7 +453,7 @@ function header(title, sub, opts) {
 }
 function nav() {
   var T = [['home', 'home', 'Home'], ['income', 'payments', 'Earn'], ['spend', 'shopping_bag', 'Spend'], ['invest', 'trending_up', 'Grow'], ['check', 'shield', 'Guard'], ['search', 'search', 'Search']];
-  var cur = S.page === 'payslips' || S.page === 'source' ? 'income' : S.page === 'loan' || S.page === 'subs' ? 'spend' : S.page === 'locker' || S.page === 'premiums' ? 'check' : S.page === 'holding' ? (S.tab === 'home' || S.tab === 'check' || S.tab === 'search' ? S.tab : 'invest') : S.tab;
+  var cur = S.page === 'payslips' || S.page === 'source' ? 'income' : S.page === 'loan' || S.page === 'subs' ? 'spend' : S.page === 'locker' || S.page === 'premiums' || S.page === 'legacy' ? 'check' : S.page === 'holding' ? (S.tab === 'home' || S.tab === 'check' || S.tab === 'search' ? S.tab : 'invest') : S.tab;
   return '<nav class="tabs" aria-label="Primary">' + T.map(function (t) { return '<button type="button" class="' + (cur === t[0] ? 'on' : '') + '"' + (cur === t[0] ? ' aria-current="page"' : '') + ' data-act="tab" data-v="' + t[0] + '"><span class="ms">' + t[1] + '</span>' + t[2] + '</button>'; }).join('') + '</nav>';
 }
 // Row icons: one per kind of item, so a mixed list reads at a glance
@@ -873,7 +874,7 @@ function tag(t, c) { return '<span class="pill" style="font-size:11px;font-weigh
 function tagWhat(it, endedBy) { return subPlan(it) ? (!it.active && (!endedBy || it.until <= endedBy) ? tag('Cancelled ' + monYr(it.until), 'off') : tag('Active', 'on')) : tag(it.type || (it.kind === 'Giving' ? 'Donation' : 'Purchase')); }
 function tagCyc(it) { return tag(/ad\s*hoc/i.test(it.freq) || !it.freq ? 'Ad hoc' : it.freq); }
 function tagDue(it) {
-  if (it.overdue) return tag('Due ' + dayShort(it.due) + ' · not logged', 'now');
+  if (it.overdue || (it.due && it.due < D.today)) return tag('Due ' + dayShort(it.due) + ' · not logged', 'now');
   var d = daysTo(it.due), c = d <= 7 ? 'now' : d <= 14 ? 'amb' : d <= 30 ? 'yel' : 'later';
   if (!subPlan(it)) return tag('Next around ' + monYr(it.due), c);
   return tag(d === 0 ? 'Renews today' : 'Renews ' + dayShort(it.due) + ' · ' + d + (d === 1 ? ' day' : ' days'), c);
@@ -890,7 +891,8 @@ function subRow(it, amt, under, tags) {
 function vSubsCard() {
   var Sb = D.subs; if (!Sb || !Sb.items.length) return '';
   var fyEnd = (fyOf(D.today) + 1) + '-03-31';
-  var up = Sb.items.filter(function (x) { return x.due && (x.due >= D.today || x.overdue) && (subPlan(x) || x.due <= fyEnd); }).sort(function (a, b) { return a.due < b.due ? -1 : 1; });
+  // Every payment still to make, including any past its due date and not yet logged
+  var up = Sb.items.filter(function (x) { return x.due && (subPlan(x) || x.due <= fyEnd); }).sort(function (a, b) { return a.due < b.due ? -1 : 1; });
   var o = '<section class="card" style="padding-bottom:6px"><h2 class="ttl" style="padding-bottom:10px;border-bottom:1px solid var(--line)">Subscriptions</h2>';
   if (!up.length) o += '<p class="note">Nothing due before 31 March.</p>';
   up.forEach(function (it) { o += subRow(it, inr(it.cur), subPlan(it) ? subPer(it.freq) : 'last paid', tagWhat(it) + tagCyc(it) + tagDue(it)); });
@@ -1023,45 +1025,49 @@ function units(x) { return x == null ? '—' : Number(x).toLocaleString('en-IN',
 function sarNext(S2) { return S2.steps.filter(function (x) { return x.k > D.today; })[0] || null; }
 function vBenefits() {
   var B = D.benefits; if (!B || (!B.sars && !(B.gratuity && B.gratuity.cur))) return '';
-  var o = '<section class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h2 class="ttl">Employer benefits</h2><span class="pill a">Not in net worth</span></div><p class="small" style="margin:10px 0 2px">Tracked until paid out</p>';
+  var row = function (act, name, sub, val, under) { return '<button type="button" class="rowbtn" data-act="' + act + '" style="align-items:flex-start;gap:10px"><span class="rl" style="gap:2px"><span style="font-weight:600">' + name + '</span><span class="sub">' + sub + '</span></span><span class="rr" style="align-items:flex-start"><span style="display:flex;flex-direction:column;align-items:flex-end"><b class="num">' + val + '</b><span class="mute" style="font-size:11px">' + under + '</span></span><span class="ms chev">chevron_right</span></span></button>'; };
+  var o = '<section class="card" style="padding-bottom:6px"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding-bottom:10px;border-bottom:1px solid var(--line)"><h2 class="ttl" style="white-space:nowrap">Unrealised wealth</h2><span class="pill a" style="white-space:nowrap">Not in net worth</span></div>';
   if (B.sars) { var S2 = B.sars, nx = sarNext(S2);
-    o += '<button type="button" class="rowbtn" data-act="sars" style="flex-direction:column;align-items:stretch;gap:2px"><span style="display:flex;justify-content:space-between;align-items:baseline;gap:10px"><b>SARs</b><b class="num">' + units(S2.vestedQty) + ' of ' + units(S2.qty) + ' vested</b></span><span class="sub">' + (nx ? 'Next ' + units(nx.qty) + ' on ' + day(nx.k) + ', in ' + daysTo(nx.k) + ' days' : 'All units vested') + ' · gain depends on the value at a liquidity event</span></button>'; }
+    o += row('sars', 'SARs', nx ? 'Next: ' + units(nx.qty) + ' units on ' + dayShort(nx.k) + ' ' + nx.k.slice(0, 4) : 'All units vested', units(S2.vestedQty) + ' of ' + units(S2.qty), 'units vested'); }
   if (B.gratuity && B.gratuity.cur) { var G = B.gratuity.cur;
-    o += '<button type="button" class="rowbtn" data-act="grat" style="flex-direction:column;align-items:stretch;gap:2px"><span style="display:flex;justify-content:space-between;align-items:baseline;gap:10px"><b>Gratuity</b><b class="num">' + inrC(G.amt) + '</b></span><span class="sub">If you left today · ' + (G.eligible ? 'eligible since ' + day(G.elig) : 'eligible from ' + day(G.elig) + ', in ' + G.daysToElig + ' days') + '</span></button>'; }
-  return o + '<p class="note">Tracked here for planning. Each counts in net worth only when it is paid out: SARs at a liquidity event or exit, gratuity in your full and final settlement.</p></section>';
+    o += row('grat', 'Gratuity', G.eligible ? 'Eligible since ' + day(G.elig) : 'Eligible on ' + day(G.elig) + ' · in ' + G.daysToElig + ' days', inrC(G.amt), 'if you left today'); }
+  return o + '<p class="note">Money you have earned but not received. It joins net worth when it is paid: SARs at a liquidity event or exit, gratuity in your full and final settlement.</p></section>';
 }
 function sarsSheet() {
   var S2 = D.benefits.sars, st = S2.steps, at = function (k) { return new Date(k + 'T12:00:00').getTime(); };
   var t0 = S2.grant ? at(S2.grant) : (st.length ? at(st[0].k) : 0), t1 = st.length ? at(st[st.length - 1].k) : 0, span = t1 - t0, pos = function (k) { return span > 0 ? Math.max(0, Math.min(100, (at(k) - t0) / span * 100)) : 0; };
   var done = st.filter(function (x) { return x.k <= D.today; }), lastDone = done.length ? done[done.length - 1] : null, nx = sarNext(S2), vp = lastDone ? pos(lastDone.k) : 0, tp = pos(D.today);
-  var o = '<p class="small">' + esc([S2.by, S2.grant ? 'granted ' + day(S2.grant) : ''].filter(Boolean).join(' · ')) + ' · <span class="pill a">Not in net worth</span></p>';
-  o += '<div class="hv"><span class="small">Grant value</span><span class="small r">Quantity</span><span class="small r">Exercise price</span><b class="big" style="font-size:26px">' + (S2.grantValue != null ? inr(S2.grantValue) : '—') + '</b><b class="r num">' + units(S2.qty) + '</b><b class="r num">' + (S2.strike != null ? '₹' + S2.strike.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '—') + '</b></div>';
+  var money = function (x) { return '₹' + x.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); };
+  var o = '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b style="font-size:18px">' + esc(S2.by || 'Your employer') + '</b><span class="pill a">Not in net worth</span></div>';
+  o += '<div class="hv" style="margin-top:10px"><span class="small">Grant value</span><span class="small r">Quantity</span><span class="small r">Exercise price</span><b class="big" style="font-size:26px">' + (S2.grantValue != null ? inr(S2.grantValue) : '—') + '</b><b class="r num">' + units(S2.qty) + '</b><b class="r num">' + (S2.strike != null ? money(S2.strike) : '—') + '</b></div>';
   if (st.length && span > 0) {
     o += '<div class="vt"><span class="tm" style="left:' + tp + '%">Today</span><div class="trk"><span class="vs" style="width:' + vp + '%"></span>' + (tp > vp ? '<span class="el" style="left:' + vp + '%;width:' + (tp - vp) + '%"></span>' : '') +
-      st.map(function (x) { return '<i style="left:' + pos(x.k) + '%"></i>'; }).join('') + '<em style="left:' + tp + '%"></em></div><div class="mk">' +
+      (S2.grant ? '<i style="left:0%"></i>' : '') + st.map(function (x) { return '<i style="left:' + pos(x.k) + '%"></i>'; }).join('') + '<em style="left:' + tp + '%"></em></div><div class="mk">' +
+      (S2.grant ? '<span class="g0" style="left:0%">' + MONS[Number(S2.grant.slice(5, 7)) - 1] + ' ' + S2.grant.slice(2, 4) + '<br>Grant date</span>' : '') +
       st.map(function (x) { var p = x.k.split('-'); return '<span style="left:' + pos(x.k) + '%">' + MONS[Number(p[1]) - 1] + ' ' + p[0].slice(2) + (x.pct != null ? '<br>' + pct(x.pct, 0) : '') + '</span>'; }).join('') + '</div></div>';
     o += '<div class="vkey"><span>Vested</span><span class="u">Time passed, not yet vested</span></div>';
   }
-  o += '<div class="stats" style="margin-top:10px">' + stat('Vested units', units(S2.vestedQty)) + stat('Not vested', units(S2.qty != null ? S2.qty - S2.vestedQty : null)) + stat('Value per unit', S2.fmv != null ? inr(S2.fmv) : 'Not known') + '</div>';
-  o += '<div class="tln" style="margin-top:8px">' + st.map(function (x) { var dn = x.k <= D.today, isNx = nx && x.k === nx.k;
-    return '<div class="s' + (dn ? ' done' : '') + '"><i></i><span>' + day(x.k) + (x.pct != null ? ' · ' + pct(x.pct, 0) : '') + '</span><b class="num">' + units(x.qty) + ' units</b><small>' + (S2.strike != null && x.qty != null ? 'Grant value ' + inr(x.qty * S2.strike) : '') + (dn ? ' · <span class="pill g">Vested</span>' : isNx ? ' · <span class="pill m">Next, in ' + daysTo(x.k) + ' days</span>' : '') + '</small></div>'; }).join('') + '</div>';
+  o += '<div class="stats" style="margin-top:10px">' + stat('Vested units', units(S2.vestedQty)) + stat('Not vested', units(S2.qty != null ? S2.qty - S2.vestedQty : null)) + stat('Value per unit', S2.fmv != null ? inr(S2.fmv) : 'At liquidity', S2.fmv != null ? '' : 'set then; examples below') + '</div>';
+  // Timeline: the grant first, then each vest. Units on the right with their grant value under them.
+  var tl = function (cls, left, chip, right, under) { return '<div class="s' + cls + '"><i></i><span class="tlL">' + left + (chip ? '<small>' + chip + '</small>' : '') + '</span><span class="tlR"><b class="num">' + right + '</b>' + (under ? '<small>' + under + '</small>' : '') + '</span></div>'; };
+  o += '<div class="tln" style="margin-top:8px">' + (S2.grant ? tl(' done g', day(S2.grant) + ' · Grant date', '', units(S2.qty) + ' units', S2.grantValue != null ? 'Grant value ' + inr(S2.grantValue) : '') : '') +
+    st.map(function (x) { var dn = x.k <= D.today, isNx = nx && x.k === nx.k;
+      return tl(dn ? ' done' : '', day(x.k) + (x.pct != null ? ' · ' + pct(x.pct, 0) : ''), dn ? '<span class="pill g">Vested</span>' : isNx ? '<span class="pill m">Next, in ' + daysTo(x.k) + ' days</span>' : '', units(x.qty) + ' units', S2.strike != null && x.qty != null ? 'Grant value ' + inr(x.qty * S2.strike) : ''); }).join('') + '</div>';
   if (S2.strike != null && S2.qty != null) {
     var rows = S2.fmv != null ? [[S2.fmv, 'now']] : [[S2.strike * 1.5, '1.5×'], [S2.strike * 2, '2×'], [S2.strike * 3, '3×']];
-    o += '<p class="sh" style="margin:14px 0 4px">What you\'d earn: (value per unit − ₹' + S2.strike.toLocaleString('en-IN', { maximumFractionDigits: 2 }) + ') × units</p><div class="wr h"><span>Value per unit</span><span>Vested now</span><span>All units</span></div>' +
+    o += '<p class="sh" style="margin:14px 0 4px">' + (S2.fmv != null ? 'What you\'d earn today' : 'Sample working, at example values') + ': (value per unit − ' + money(S2.strike) + ') × units</p><div class="wr h"><span>Value per unit</span><span>Vested now</span><span>All units</span></div>' +
       rows.map(function (r) { var g = Math.max(0, r[0] - S2.strike); return '<div class="wr"><span class="num">' + inr(r[0]) + ' <i>' + r[1] + '</i></span><b class="num">' + inrC(g * S2.vestedQty) + '</b><b class="num">' + inrC(g * S2.qty) + '</b></div>'; }).join('') +
-      '<p class="note">At or below the exercise price, the SARs pay nothing.' + (S2.fmv == null ? ' Add "Current value per unit" to the SARs block on the Portfolio tab when the company shares one, and this shows your figure in place of these examples.' : '') + '</p>';
+      '<p class="note">The value per unit is set at a liquidity event. At or below the exercise price, the SARs pay nothing.' + (S2.fmv == null ? ' Add "Current value per unit" to the SARs block on the Portfolio tab when the company shares one, and this shows your figure.' : '') + '</p>';
   }
   return o;
 }
-function svcTxt(s) { return (s.y ? s.y + ' y ' : '') + s.m + ' m'; }
+function svcTxt(s, d) { return (s.y ? s.y + 'y ' : '') + s.m + 'm' + (d ? ' ' + s.d + 'd' : ''); }
 function gratSheet() {
   var GG = D.benefits.gratuity, G = GG.cur;
-  var o = '<div style="display:flex;justify-content:space-between;align-items:center"><span class="pill a">Not in net worth</span><button type="button" class="ib" data-act="gratinfo" aria-label="How gratuity is worked out"><span class="ms">info</span></button></div>';
-  o += '<div class="stats" style="margin-top:6px">' + stat('Employer', esc(G.emp)) + stat('Joined', day(G.join)) + stat('Eligible from', day(G.elig)) + '</div>';
-  o += '<div class="big" style="font-size:28px;margin-top:12px">' + inr(G.amt) + '</div><p class="small" style="margin:0">If you left today' + (G.eligible ? '' : ', once eligible') + '</p>';
-  o += '<span class="trk" style="margin-top:8px"><span class="fil" style="width:' + (G.progress * 100).toFixed(1) + '%"></span></span><p class="small" style="margin:4px 0 0">' + (G.eligible ? 'Eligible since ' + day(G.elig) : svcTxt(G.svc) + ' of the 5 years to eligibility · ' + G.daysToElig + ' days to go') + '</p>';
-  o += '<div class="stats" style="margin-top:10px;padding-top:10px;border-top:1px solid var(--line);grid-template-columns:repeat(2,minmax(0,1fr))">' + stat('Wages used', inr(G.wages)) + stat('Service', svcTxt(G.svc), 'counts as ' + G.years + (G.years === 1 ? ' year' : ' years')) + stat('Added this year', inr(G.added)) + stat('Tax-free headroom left', inrC(G.headroom), 'of the ' + inrC(GG.limit) + ' lifetime limit') + '</div>';
-  o += '<p class="sh" style="margin:14px 0 2px">Employment</p>' + GG.rows.slice().reverse().map(function (r) {
+  var o = '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b style="font-size:18px">' + esc(G.emp) + '</b><span class="pill a">Not in net worth</span></div><p class="small" style="margin:2px 0 0">Joined ' + day(G.join) + '</p>';
+  o += '<div style="display:flex;align-items:center;gap:2px;margin-top:12px"><span class="big" style="font-size:28px">' + inr(G.amt) + '</span><button type="button" class="ib" data-act="gratinfo" aria-label="How gratuity is worked out" style="width:40px;height:40px"><span class="ms" style="font-size:18px;color:var(--mute)">info</span></button></div><p class="small" style="margin:0">If you left today' + (G.eligible ? '' : ', once eligible') + '</p>';
+  o += '<span class="trk" style="margin-top:12px"><span class="fil" style="width:' + (G.progress * 100).toFixed(1) + '%;background:var(--acc)"></span></span><p class="small" style="margin:6px 0 0">' + (G.eligible ? 'Eligible since ' + day(G.elig) + ', after five years of service.' : 'Served ' + svcTxt(G.svc) + ' of the 5 years needed. Eligible on ' + day(G.elig) + ', in ' + G.daysToElig + ' days.') + '</p>';
+  o += '<p class="sh" style="margin:16px 0 2px">Employment</p>' + GG.rows.slice().reverse().map(function (r) {
     return '<div class="er"><span><b>' + esc(r.emp) + '</b><i>' + day(r.join) + ' to ' + (r.exit ? day(r.exit) : 'now') + ' · ' + svcTxt(r.svc) + '</i></span><span class="r"><b class="num">' + (r.current ? inr(r.amt) : inr(r.paid || 0)) + '</b><i>' + (r.current ? 'if you left today' : r.paid ? 'paid out' : gratYrs(r.svc) < 5 ? 'under five years' : 'not paid') + '</i></span></div>'; }).join('');
   return o;
 }
@@ -1070,7 +1076,7 @@ function gratInfo() {
   var GG = D.benefits.gratuity, G = GG.cur, prev = GG.rows.filter(function (r) { return !r.current; });
   return '<div class="fx">15 ÷ 26 × wages × years</div>' + ([
     ['Wages', inr(G.wages), 'The higher of basic (' + inr(G.basic) + ') and half the month\'s gross (' + inr(G.half) + ')'],
-    ['Years', String(G.years), svcTxt(G.svc) + ' ' + G.svc.d + ' d since ' + day(G.join) + '. A part-year over six months counts as a full year.'],
+    ['Years', String(G.years), svcTxt(G.svc, true) + ' since ' + day(G.join) + '. A part-year over six months counts as a full year.'],
     ['Gratuity', inr(G.amt), '15 ÷ 26 × ' + inr(G.wages) + ' × ' + G.years],
     ['Added this year', inr(G.added), inr(G.amt) + ' today − ' + inr(G.startAmt) + ' on 1 Apr (' + G.startYears + ' years then)'],
     ['Earlier employers', inr(GG.earlier), prev.map(function (r) { return r.emp + ' ' + inr(r.paid || 0); }).join(' · ') || 'None'],
@@ -1119,9 +1125,14 @@ var PASS = [
     ['Without a will', [['Result', 'A family arrangement is the cheapest route; the legal process is slow, costly and can carry high stamp duty']]]] }
 ];
 function vPass() {
-  return '<section class="card" style="padding-bottom:6px"><h2 class="ttl">Passing on your legacy</h2><p class="small" style="margin:10px 0 0">Keep ready for every claim</p><div class="pchips"><span>Death certificate</span><span>Claimant ID and KYC</span><span>Cancelled cheque</span><span>Nominee or heir proof</span></div>' +
-    PASS.map(function (x, i) { return '<button type="button" class="rowbtn" data-act="pass" data-v="' + i + '"><span class="rl"><span>' + esc(x.n) + '</span><span class="sub">' + esc(x.one) + '</span></span><span class="ms chev" style="font-size:16px">chevron_right</span></button>'; }).join('') +
-    '<a class="src" href="' + PASS_URL + '" target="_blank" rel="noopener">Full guide: ARIA, Transfer of assets on death of the holder ↗</a></section>';
+  return '<section class="card" style="padding-bottom:6px"><h2 class="ttl" style="padding-bottom:10px;border-bottom:1px solid var(--line)">Passing on your legacy</h2>' +
+    '<button type="button" class="rowbtn" data-act="page" data-v="legacy" style="border-bottom:0"><span class="rl"><span style="font-weight:600">How each asset reaches your family</span><span class="sub">Forms and papers for ' + PASS.length + ' kinds of asset</span></span><span class="ms chev">chevron_right</span></button></section>';
+}
+function vLegacy() {
+  var o = header('Passing on your legacy', null, { back: true }) + '<main>';
+  o += '<section class="card"><h2 class="ttl">Keep ready for every claim</h2><div class="pchips" style="margin-top:10px"><span>Death certificate</span><span>Claimant ID and KYC</span><span>Cancelled cheque</span><span>Nominee or heir proof</span></div></section>';
+  o += '<section class="card" style="padding-bottom:6px"><h2 class="ttl" style="padding-bottom:10px;border-bottom:1px solid var(--line)">By asset</h2>' + PASS.map(function (x, i) { return '<button type="button" class="rowbtn" data-act="pass" data-v="' + i + '"' + (i === PASS.length - 1 ? ' style="border-bottom:0"' : '') + '><span class="rl"><span style="font-weight:600">' + esc(x.n) + '</span><span class="sub">' + esc(x.one) + '</span></span><span class="ms chev">chevron_right</span></button>'; }).join('') + '</section>';
+  return o + '<p class="small" style="padding:0 6px">Organised from <a href="' + PASS_URL + '" target="_blank" rel="noopener" style="color:var(--acc);font-weight:600">ARIA, Transfer of assets on death of the holder ↗</a>. Thresholds there date from Aug 2021; check with each institution.</p></main>';
 }
 
 function vInvest() {
@@ -1175,18 +1186,22 @@ function vInvest() {
 function vHolding() {
   var h = D.holdings[S.hid], o = header('', null, { back: true }) + '<main style="padding-top:0">';
   if (!h) return o + '<p class="note">Holding not found.</p></main>';
-  o += '<div style="display:flex;flex-direction:column;gap:6px;padding:0 4px"><h1>' + esc(h.name) + '</h1><div style="display:flex;gap:6px;flex-wrap:wrap">' + [h.cls, h.cat, h.veh].filter(Boolean).map(function (c) { return '<span class="chip">' + esc(c) + '</span>'; }).join('') + (h.excl ? '<span class="pill a">Not in net worth</span>' : '') + '</div>';
+  o += '<div style="display:flex;flex-direction:column;gap:6px;padding:0 4px"><h1 style="display:flex;align-items:center;gap:2px">' + esc(h.name) + (h.excl ? '' : '<button type="button" class="ib" data-act="hdet" aria-label="Details of ' + esc(h.name) + '" style="width:40px;height:40px;flex:none"><span class="ms" style="font-size:18px;color:var(--mute)">info</span></button>') + '</h1><div style="display:flex;gap:6px;flex-wrap:wrap">' + [h.cls, h.cat, h.veh].filter(Boolean).map(function (c) { return '<span class="chip">' + esc(c) + '</span>'; }).join('') + (h.excl ? '<span class="pill a">Not in net worth</span>' : '') + '</div>';
   var inv0 = h.lots ? h.lots.invested : h.cost && h.cost.invested ? h.cost.invested : null, g0 = inv0 != null && h.val != null ? h.val - inv0 : null;
-  o += '<div style="display:flex;flex-direction:column;gap:4px;padding-top:4px"><span class="big" style="font-size:30px">' + (h.val == null ? '—' : inrC(h.val)) + '</span><span class="num" style="font-size:14px;font-weight:600;color:var(--mute)">' +
-    [g0 != null ? 'Gain <span class="' + cls(g0) + '">' + inrC(g0, true) + ' (' + pct(inv0 ? g0 / inv0 : 0, 1, true) + ')</span>' : '', h.xirr ? 'XIRR <span style="color:var(--ink)">' + xirr(h.xirr) + '</span>' : ''].filter(Boolean).join(' · ') + '</span>' + (h.excl ? '' : (function () { var c = chg(h.val, h.ch); return '<span class="num" style="font-size:14px;font-weight:600;color:var(--mute)">' + (c ? cap(sinceLab(c.k)) + ' <span class="' + cls(c.d) + '">' + M((c.d > 0 ? '+' : '') + inrK(c.d)) + ' (' + pct(c.p, 2, true) + ')</span>' : PER[per()] + ' not logged yet') + '</span>'; })()) + '</div></div>';
+  // Header: value, then two rows of figures: how it has done, and what you hold
+  var px = function (v) { return v == null || isNaN(v) ? null : v < 1000 ? '₹' + v.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : inr(v); };
+  var uN = null, pN = null, aC = h.cost ? px(h.cost.buy) : null;
+  if (h.ledger && h.ledger.kind === 'units') { uN = h.ledger.units.toLocaleString('en-IN', { maximumFractionDigits: 3 }) + (h.ledger.unit === 'g' ? ' g' : ''); pN = px(h.ledger.price); }
+  else if (h.cost) { uN = h.cost.units != null ? h.cost.units.toLocaleString('en-IN', { maximumFractionDigits: 3 }) : null; pN = px(h.cost.price); }
+  var c0 = h.excl ? null : chg(h.val, h.ch);
+  var r1 = [g0 != null ? stat('Gain', '<span class="' + cls(g0) + '">' + inrC(g0, true) + '</span>', pct(inv0 ? g0 / inv0 : 0, 1, true) + ' on ' + inrC(inv0)) : '', h.xirr ? stat('XIRR', xirr(h.xirr), [h.beatsFd ? 'FD ' + (h.beatsFd === 'Yes' ? 'beaten' : 'not beaten') : '', h.beatsCpi ? 'CPI ' + (h.beatsCpi === 'Yes' ? 'beaten' : 'not beaten') : ''].filter(Boolean).join(' · ')) : '', h.excl ? '' : stat(c0 ? cap(sinceLab(c0.k)) : PER[per()], c0 ? '<span class="' + cls(c0.d) + '">' + M((c0.d > 0 ? '+' : '') + inrK(c0.d)) + '</span>' : '—', c0 ? pct(c0.p, 2, true) : 'not logged yet')].filter(Boolean);
+  var r2 = [uN ? stat('Units', uN) : '', pN ? stat('Price now', pN) : '', aC ? stat('Average cost', aC) : ''].filter(Boolean);
+  o += '<div style="display:flex;flex-direction:column;gap:4px;padding-top:4px"><span class="big" style="font-size:30px">' + (h.val == null ? '—' : inrC(h.val)) + '</span></div>' +
+    (r1.length ? '<div class="stats hst">' + r1.join('') + '</div>' : '') + (r2.length ? '<div class="stats hst" style="padding-top:10px;border-top:1px solid var(--line)">' + r2.join('') + '</div>' : '') + '</div>';
   if (h.excl) o += '<div class="box a" style="margin:0">Tracked here only. Its value is left out of net worth, total assets and every other figure in the app.' + (h.val == null ? ' The sheet\'s value for it could not be read (row ' + h.row + ').' : '') + '</div>';
   var S2 = function (t, right) { return '<div style="display:flex;justify-content:space-between;align-items:center"><h2 class="hd">' + t + '</h2>' + (right || '') + '</div>'; };
   var tax = typeof h.taxation === 'number' ? 'Equity rates' : h.taxation;
-  var px = function (v) { return v == null || isNaN(v) ? null : v < 1000 ? '₹' + v.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : inr(v); };
   var kv = [['Custodian', h.cust], ['Vehicle', h.veh], ['Liquidity', h.liq], ['Purpose', h.fn], ['Goal', h.note], ['Taxation', tax]];
-  if (h.ledger && h.ledger.kind === 'units') { kv.push(['Units', h.ledger.units.toLocaleString('en-IN', { maximumFractionDigits: 3 }) + (h.ledger.unit === 'g' ? ' g' : '')]); kv.push(['Price now', px(h.ledger.price)]); }
-  else if (h.cost) { kv.push(['Units', h.cost.units != null ? h.cost.units.toLocaleString('en-IN', { maximumFractionDigits: 3 }) : null]); kv.push(['Price now', px(h.cost.price)]); }
-  if (h.cost) kv.push(['Average cost', px(h.cost.buy)]);
   if (h.lots) kv.push(['First buy', day(h.lots.first)]);
   var RW = D.spend && D.spend.rewards, pgi = RW ? RW.programmes.findIndex(function (x) { return x.holdingId === h.id; }) : -1;
   if (pgi >= 0) {
@@ -1194,13 +1209,14 @@ function vHolding() {
     o += '<section class="card"><h2 class="ttl">Points</h2><div class="stats">' + stat('Available', inrC(Pg.val)) + stat('Points', grp(Pg.pts), '× ₹' + (Pg.rate || 0).toFixed(2)) + stat('Next expiry', Pg.nextExp ? monYr(Pg.nextExp) : '—', Pg.nextPts ? grp(Pg.nextPts) + ' pts' : '') + '</div>' +
       '<button type="button" class="rowbtn" data-act="reward" data-v="' + pgi + '" style="margin-top:6px;border-top:1px solid var(--line);border-bottom:0"><span>Earnings, redemptions and expiry</span><span class="ms chev">chevron_right</span></button></section>';
   }
-  o += '<section class="card" style="display:flex;flex-direction:column;gap:12px">' + S2('Details') + '<div class="kvg">' + kv.filter(function (x) { return x[1] != null && x[1] !== ''; }).map(function (x) { return '<div class="kv"><span>' + esc(x[0]) + '</span><span>' + esc(x[1]) + '</span></div>'; }).join('') + '</div></section>';
-  if (h.excl) return o + '</main>';
+  // Details are reference: behind the info button by the name, except on a page that has nothing else
+  HDET = '<div class="kvg">' + kv.filter(function (x) { return x[1] != null && x[1] !== ''; }).map(function (x) { return '<div class="kv"><span>' + esc(x[0]) + '</span><span>' + esc(x[1]) + '</span></div>'; }).join('') + '</div>';
+  if (h.excl) return o + '<section class="card" style="display:flex;flex-direction:column;gap:12px">' + S2('Details') + HDET + '</section></main>';
   if (h.type === 'EPF' && D.epf) o += vEpf(S2, h);
   var inv = h.lots ? h.lots.invested : h.cost ? h.cost.invested : null;
   // Performance shows only what is known: no card at all for a balance with no cost or return
   if (h.type !== 'EPF' && (inv != null || h.xirr)) {
-    o += '<section class="card" style="display:flex;flex-direction:column;gap:12px">' + S2('Performance') + '<div class="stats">' + (inv != null ? stat('Invested', inrC(inv)) + stat('Gain', inrC(h.val - inv, true), inv ? pct((h.val - inv) / inv, 1, true) : null, cls(h.val - inv)) : '') + (!h.xirr ? '' : stat('XIRR', xirr(h.xirr), [h.beatsFd ? 'FD ' + (h.beatsFd === 'Yes' ? 'beaten' : 'not beaten') : '', h.beatsCpi ? 'CPI ' + (h.beatsCpi === 'Yes' ? 'beaten' : 'not beaten') : ''].filter(Boolean).join(' · '))) + '</div>';
+    o += '<section class="card" style="display:flex;flex-direction:column;gap:12px">' + S2('Performance');
     if (h.investedByYear && h.investedByYear.length) {
       var vals = h.investedByYear.map(function (x) { return x.v; }).concat([h.val]), labels = h.investedByYear.map(function (x) { return "'" + String(x.y).slice(2); }).concat(['Now']);
       o += bars(vals, { labels: labels, hi: vals.length - 1, label: 'Money in by year end, and value now' }) + '<div class="legend"><span><span class="sw" style="background:var(--soft)"></span>Money in, year end</span><span><span class="sw" style="background:var(--acc)"></span>Value now</span></div>';
@@ -1274,7 +1290,7 @@ function ratioSay(r) {
   return { sr: 'You keep ' + pct(v, 0) + ' of take-home after spending. Aim for 20% or more.', ef: 'Ready money covers ' + v.toFixed(1) + ' months of spending. Aim for 6.',
     lq: 'Money you can reach today is ' + v.toFixed(2) + '× a year of spending. Aim for 0.15× or more.', ds: 'Loan EMIs take ' + pct(v, 0) + ' of take-home. Keep it at 30% or less.',
     hc: 'Home and utilities take ' + pct(v, 0) + ' of gross income. Keep it at 28% or less.', da: 'Debt is ' + pct(v, 0) + ' of everything you own. Keep it at 30% or less.',
-    tr: 'Tax takes ' + pct(v, 0) + ' of gross income this year.' }[r.id] || r.sub;
+    tr: 'Tax takes ' + pct(v, 0) + ' of gross income this year.', hw: 'An hour of your work earns ' + ratioFmt(r).replace(' an hour', '') + ', worked out on the full financial year.' }[r.id] || r.sub;
 }
 function gauge(r) {
   var B = r.band; if (!B) return '';
@@ -1305,7 +1321,6 @@ function vCheck() {
   o += '<section class="card" style="padding-bottom:6px"><div style="display:flex;justify-content:space-between;align-items:baseline"><h2 class="ttl">Personal ratios</h2><span class="pill ' + (ok === judged ? 'g' : 'a') + '">' + ok + ' of ' + judged + ' healthy</span></div>';
   C.ratios.forEach(function (r, i) {
     // Hourly worth: a figure to keep in mind, with the reminder under it; nothing to open
-    if (r.id === 'hw') { o += '<div class="rowbtn" style="flex-direction:column;align-items:stretch;gap:2px;cursor:default"><span style="display:flex;justify-content:space-between;align-items:baseline;gap:10px"><span style="font-weight:600">' + esc(r.n) + '</span><b class="num">' + ratioFmt(r) + '</b></span><span class="tbl">' + esc(r.sub) + '</span></div>'; return; }
     o += '<button type="button" class="rowbtn" data-act="ratio" data-v="' + i + '" style="flex-direction:column;align-items:stretch;gap:2px"><span style="display:flex;justify-content:space-between;align-items:center;gap:10px"><span style="font-weight:600">' + esc(r.n) + '</span><span style="display:flex;align-items:center;gap:8px"><b class="num">' + ratioFmt(r) + '</b>' + (r.st ? '<span class="pill ' + r.st + '">' + ST_LABEL[r.st] + '</span>' : '<span class="pill m">For reference</span>') + '</span></span>' + gauge(r) + '</button>';
   });
   o += '</section>';
@@ -1469,7 +1484,7 @@ function searchIndex() {
   insGroups().forEach(function (g, i) { X.push(['Guard', g.person + ' · ' + g.cat, g.items.map(function (x) { return x.by; }).join(', '), inrC(g.cover), { act: 'insg', v: i, tab: 'check' }]); });
   ((C.locker || {}).items || []).forEach(function (it) { X.push(['Guard', it, 'In the locker', '', { act: 'page', v: 'locker' }]); });
   (C.policies || []).forEach(function (p) { X.push(['Guard', p.provider, polName(p) + ' · premium', p.last ? inrC(p.last.amt) : '', { act: 'page', v: 'premiums' }]); });
-  (C.ratios || []).forEach(function (r, i) { X.push(['Guard', r.n, r.sub, ratioFmt(r), r.id === 'hw' ? { tab: 'check' } : { act: 'ratio', v: i, tab: 'check' }]); });
+  (C.ratios || []).forEach(function (r, i) { X.push(['Guard', r.n, r.sub, ratioFmt(r), { act: 'ratio', v: i, tab: 'check' }]); });
   ((D.subs || {}).items || []).forEach(function (it) { X.push(['Spend', it.name, [it.plan, it.kind === 'Purchases' ? 'one-time purchase' : it.kind === 'Giving' ? 'giving' : (it.active ? 'active, ' : 'cancelled, ') + it.freq.toLowerCase()].filter(Boolean).join(' · '), inr(it.kind === 'Giving' || it.kind === 'Purchases' ? it.total : it.cur), { act: 'sub', v: it.id }]); });
   if (D.loan) X.push(['Pages', 'Home loan', D.loan.provider, inrC(D.loan.outstanding), { act: 'page', v: 'loan' }]);
   ((D.spend || {}).rewards || { programmes: [] }).programmes.forEach(function (p, i) { X.push(['Spend', p.n + ' reward points', grp(p.pts) + ' pts', inrC(p.val), { act: 'reward', v: i, tab: 'spend' }]); });
@@ -1532,7 +1547,7 @@ function vSheet() {
   if (s.type === 'sars') return sheetWrap('Stock appreciation rights', '', sarsSheet());
   if (s.type === 'grat') return sheetWrap('Gratuity', '', gratSheet());
   if (s.type === 'gratinfo') return sheetWrap('How gratuity is worked out', '', gratInfo());
-  if (s.type === 'pass') { var PA = PASS[s.i]; return sheetWrap(PA.n, PA.lead, PA.cases.map(function (c) { return '<div class="sc"><div class="sch">' + esc(c[0]) + '</div>' + c[1].map(function (k) { return '<div class="kv2"><span>' + esc(k[0]) + '</span><b>' + esc(k[1]) + '</b></div>'; }).join('') + '</div>'; }).join('') + (PA.note ? '<p class="note">' + esc(PA.note) + '</p>' : '') + '<a class="src" href="' + PASS_URL + '" target="_blank" rel="noopener">Full guide: ARIA ↗</a>'); }
+  if (s.type === 'pass') { var PA = PASS[s.i]; return sheetWrap(PA.n, PA.lead, PA.cases.map(function (c) { return '<div class="sc"><div class="sch">' + esc(c[0]) + '</div>' + c[1].map(function (k) { return '<div class="kv2"><span>' + esc(k[0]) + '</span><b>' + esc(k[1]) + '</b></div>'; }).join('') + '</div>'; }).join('') + (PA.note ? '<p class="note">' + esc(PA.note) + '</p>' : '')); }
   if (s.type === 'target') {
     var H2 = D.home, TG = H2.target, gap = TG.v - H2.nw, t0 = new Date(D.today + 'T12:00:00'), td = TG.k ? new Date(TG.k + 'T12:00:00') : null;
     var left = td ? Math.round((td - t0) / 864e5) : null, mLeft = left != null && left > 0 ? Math.max(1, Math.ceil(left / 30.44)) : null, tu = tgtTime(TG);
@@ -1588,7 +1603,7 @@ function vSheet() {
     var P = D.epf.passbook, ls = P.lines.filter(function (l) { return l.fy === s.v; }), f = P.fys.find(function (x) { return x.fy === s.v; });
     return sheetWrap('EPF · ' + s.v, 'Yours ' + inrC(f.ee) + ' · employer ' + inrC(f.er) + ' · interest ' + inrC(f.intEe + f.intEr), ls.map(function (l) { return '<div class="row"><span class="rl"><span>' + (l.kind === 'Contribution' ? (l.m || day(l.k)) : l.kind) + '</span><span class="sub">Credited ' + day(l.k) + (l.wages ? ' · wages ' + inr(l.wages) : '') + (l.pen ? ' · pension ' + inr(l.pen) : '') + '</span></span><span class="rl" style="align-items:flex-end"><span class="num ' + (l.kind === 'Withdrawal' ? 'neg' : l.kind === 'Interest' ? 'pos' : '') + '">' + inr(l.ee + l.er) + '</span><span class="sub num">' + inr(l.ee) + ' + ' + inr(l.er) + '</span></span></div>'; }).join('') + '<p class="note" style="font-size:12px">Your share + employer share.</p>');
   }
-  if (s.type === 'ratio') { var r = D.check.ratios[s.i]; return sheetWrap(r.n, r.sub.split(' · ')[0], '<div style="display:flex;align-items:center;gap:10px;margin:4px 0 4px"><span class="big" style="font-size:28px">' + ratioFmt(r) + '</span>' + (r.st ? '<span class="pill ' + r.st + '">' + ST_LABEL[r.st] + '</span>' : '<span class="pill m">For reference</span>') + '</div>' + gauge(r) + '<p class="note" style="margin:6px 0 10px">' + esc(ratioSay(r)) + '</p>' + kvRows(r.kv.map(function (k) { return [k[0], inr(k[1])]; })) + '<p class="note" style="font-size:12px">Income and tax are for the full year, estimated. Spend is this year\'s monthly average × 12.</p>'); }
+  if (s.type === 'ratio') { var r = D.check.ratios[s.i]; return sheetWrap(r.n, r.sub.split(' · ')[0], '<div style="display:flex;align-items:center;gap:10px;margin:4px 0 4px"><span class="big" style="font-size:28px">' + ratioFmt(r) + '</span>' + (r.st ? '<span class="pill ' + r.st + '">' + ST_LABEL[r.st] + '</span>' : '<span class="pill m">For reference</span>') + '</div>' + gauge(r) + '<p class="note" style="margin:6px 0 10px">' + esc(ratioSay(r)) + '</p>' + kvRows(r.kv.map(function (k) { return [k[0], typeof k[1] === 'string' ? k[1] : inr(k[1])]; })) + '<p class="note" style="font-size:12px">' + (r.id === 'hw' ? 'Income is the full year, estimated. The working calendar resets each April with the new financial year. Aim to be a time billionaire: rich in hours you own, not only in money.' : 'Income and tax are for the full year, estimated. Spend is this year\'s monthly average × 12.') + '</p>'); }
   if (s.type === 'insg') {
     var g = insGroups()[s.i], Pl = (D.check || {}).policies || [], byIns = {};
     g.items.forEach(function (x) { (byIns[x.by] = byIns[x.by] || []).push(x); });
@@ -1630,7 +1645,7 @@ function vSheet() {
 function render() {
   if (!D) return;
   tipHide();
-  var body = S.searchOpen ? vSearch() : S.page === 'payslips' ? vPayslips() : S.page === 'loan' ? vLoan() : S.page === 'holding' ? vHolding() : S.page === 'source' ? vSource() : S.page === 'locker' ? vLocker() : S.page === 'premiums' ? vPremiums() : S.page === 'subs' ? vSubs() :
+  var body = S.searchOpen ? vSearch() : S.page === 'payslips' ? vPayslips() : S.page === 'loan' ? vLoan() : S.page === 'holding' ? vHolding() : S.page === 'source' ? vSource() : S.page === 'locker' ? vLocker() : S.page === 'legacy' ? vLegacy() : S.page === 'premiums' ? vPremiums() : S.page === 'subs' ? vSubs() :
     S.tab === 'income' ? vIncome() : S.tab === 'spend' ? vSpend() : S.tab === 'invest' ? vInvest() : S.tab === 'check' ? vCheck() : vHome();
   if (!S.searchOpen && (S.snapAt || S.syncErr)) body = body.replace(/<main([^>]*)>/, function (x) { return x + staleBar(); });
   var app = document.getElementById('app'), m = app.querySelector('main'), top = m ? m.scrollTop : 0, key = viewKey(), same = app.dataset.view === key;
@@ -1650,7 +1665,7 @@ function render() {
     var t = (h.childNodes[0] && h.childNodes[0].nodeType === 3 ? h.childNodes[0].textContent : h.textContent).trim();
     INFO.push({ t: t, html: bits.map(function (e) { return e.classList.contains('bl') ? e.outerHTML : '<p class="note">' + e.innerHTML + '</p>'; }).join('') });
     bits.forEach(function (e) { e.remove(); });
-    h.insertAdjacentHTML('beforeend', '<button type="button" class="ib info" data-act="info" data-v="' + (INFO.length - 1) + '" aria-label="About ' + esc(t) + '"><span class="ms" aria-hidden="true">info</span></button>');
+    h.insertAdjacentHTML('beforeend', '<button type="button" class="ib info' + (/·/.test(t) ? ' far' : '') + '" data-act="info" data-v="' + (INFO.length - 1) + '" aria-label="About ' + esc(t) + '"><span class="ms" aria-hidden="true">info</span></button>');
   });
   app.querySelectorAll('.card .ttl').forEach(function (h) { var ic = iconFor(h.textContent); if (ic && !h.querySelector(':scope > .ms:not(.info .ms)')) h.insertAdjacentHTML('afterbegin', '<span class="ms" aria-hidden="true">' + ic + '</span>'); });
   app.querySelectorAll('.mchips').forEach(function (c) { var on = c.querySelector('.on'); if (on) c.scrollLeft = on.offsetLeft - c.offsetLeft - (c.clientWidth - on.offsetWidth) / 2; });
@@ -1669,7 +1684,7 @@ function fitViewport() {
   else a.style.height = '';
 }
 if (window.visualViewport) { visualViewport.addEventListener('resize', function () { if (S.searchOpen) fitViewport(); }); visualViewport.addEventListener('scroll', function () { if (S.searchOpen) fitViewport(); }); }
-var ICONS = [[/^target/i, 'flag'], [/^employer benefits/i, 'badge'], [/^passing on/i, 'family_restroom'], [/^subscriptions/i, 'subscriptions'], [/^overview$/i, 'bar_chart'], [/^net worth ·/i, 'account_balance_wallet'], [/net worth trend/i, 'monitoring'], [/inside now/i, 'inventory_2'], [/last visit/i, 'history'], [/locker details/i, 'lock'], [/^log$/i, 'receipt_long'], [/^visits$/i, 'history'], [/salary ·/i, 'work'], [/^markets/i, 'candlestick_chart'], [/movers/i, 'swap_vert'], [/^income ·/i, 'payments'], [/^by source/i, 'call_split'], [/^payslips/i, 'receipt_long'], [/^tax/i, 'account_balance'],
+var ICONS = [[/^target/i, 'flag'], [/^unrealised wealth/i, 'hourglass_top'], [/^passing on/i, 'family_restroom'], [/^subscriptions/i, 'subscriptions'], [/^overview$/i, 'bar_chart'], [/^net worth ·/i, 'account_balance_wallet'], [/net worth trend/i, 'monitoring'], [/inside now/i, 'inventory_2'], [/last visit/i, 'history'], [/locker details/i, 'lock'], [/^log$/i, 'receipt_long'], [/^visits$/i, 'history'], [/salary ·/i, 'work'], [/^markets/i, 'candlestick_chart'], [/movers/i, 'swap_vert'], [/^income ·/i, 'payments'], [/^by source/i, 'call_split'], [/^payslips/i, 'receipt_long'], [/^tax/i, 'account_balance'],
   [/^spent/i, 'shopping_bag'], [/^categories/i, 'category'], [/\bemi\b/i, 'home'], [/rewards|points/i, 'redeem'], [/total assets/i, 'account_balance_wallet'], [/allocation/i, 'donut_small'], [/^by type/i, 'format_list_bulleted'],
   [/ratios/i, 'speed'], [/insurance/i, 'verified_user'], [/^locker/i, 'lock'], [/data checks/i, 'fact_check'], [/loan details/i, 'real_estate_agent'], [/linked bank/i, 'account_balance'], [/^schedule/i, 'event_note'],
   [/^ledger/i, 'receipt_long'], [/^premiums paid/i, 'show_chart'], [/^premium growth/i, 'trending_up'], [/^policies/i, 'verified_user'], [/^next renewal/i, 'event_upcoming'], [/salary/i, 'work'], [/^(reit|sgb|dividends|savings)/i, 'payments'], [/^fy|^[a-z]+ 20\d\d/i, 'calendar_month']];
@@ -1709,7 +1724,7 @@ document.addEventListener('click', function (ev) {
     case 'tab': if (v === 'search') openSearch(); else go(v); break;
     case 'closesearch': S.searchOpen = false; S.q = ''; S.restore = true; var qi = document.getElementById('q'); if (qi) qi.blur(); render(); autoRefresh(); break;
     case 'insg': S.sheet = { type: 'insg', i: Number(v) }; render(); break;
-    case 'page': go(v === 'loan' || v === 'subs' ? 'spend' : v === 'locker' || v === 'premiums' ? 'check' : 'income', v); break;
+    case 'page': go(v === 'loan' || v === 'subs' ? 'spend' : v === 'locker' || v === 'premiums' || v === 'legacy' ? 'check' : 'income', v); break;
     case 'pol': S.openPol = S.openPol === v ? null : v; render(); break;
     case 'premview': S.premView = v; render(); break;
     case 'sub': S.subAll = false; S.sheet = { type: 'sub', v: v }; render(); break;
@@ -1726,6 +1741,7 @@ document.addEventListener('click', function (ev) {
     case 'spendview': S.spendView = v; render(); break;
     case 'earnview': S.earnView = v; render(); break;
     case 'sars': case 'grat': case 'gratinfo': S.sheet = { type: a }; render(); break;
+    case 'hdet': S.sheet = { type: 'info', t: 'Details', html: HDET }; render(); break;
     case 'pass': S.sheet = { type: 'pass', i: Number(v) }; render(); break;
     case 'nwrange': S.nwRange = v; render(); break;
     case 'ent': S.openEnt = S.openEnt === v ? null : v; render(); break;

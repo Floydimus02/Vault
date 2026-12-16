@@ -511,18 +511,21 @@ function readPayouts_(ss, Y) {
   if (pc > 0) {
     const end = sc > 0 ? sc : H0.length, comps = [];
     for (let c = pc + 1; c < end; c++) if (H1[c]) comps.push({ c, name: H1[c] });
-    // A distribution is income of the year it is paid (section 115UA), whatever quarter it was earned in
-    let date = null, at = {};
+    // A distribution counts in the year its quarter label names ("FY 26/27 - Q1"); without a label, the year it was paid.
+    // The payment date may be a date cell or typed text; it places the cash in its month.
+    const thisFy = fyName_(Y), labFy = q => { const m = /FY\s*'?(\d{2})\s*[\/-]\s*'?(\d{2})/i.exec(q || ''); return m ? 'FY ' + m[1] + '-' + m[2] : null; };
+    const payDate = x => x instanceof Date ? x : stmtDate_(x) || rateDate_(x);
+    let date = null, q = '', at = {};
     for (let r = 2; r < v.length; r++) {
       const label = str_(v[r][pc]);
-      if (/^per unit/i.test(label)) { date = v[r][pc - 1] instanceof Date ? v[r][pc - 1] : null; at = {}; }
+      if (/^per unit/i.test(label)) { date = payDate(v[r][pc - 1]); q = str_(v[r][pc - 2]); at = {}; }
       else if (/for your holding/i.test(label)) at.hold = r;
       else if (/^tds rate/i.test(label)) at.rate = r;
       else if (/^tds amount/i.test(label)) at.tds = r;
-      else if (/^net distribution/i.test(label) && inFy(date)) {
+      else if (/^net distribution/i.test(label) && (labFy(q) ? labFy(q) === thisFy : date && inFy(date))) {
         comps.forEach(({ c, name }) => {
           const n = num_(v[r][c]);
-          if (/^total$/i.test(name)) { if (!isNaN(n)) { reitNet += n; cash[mIdx(date)] += n; reitCash[mIdx(date)] += n; } return; }
+          if (/^total$/i.test(name)) { if (!isNaN(n)) { reitNet += n; if (date && inFy(date)) { cash[mIdx(date)] += n; reitCash[mIdx(date)] += n; } } return; }
           const gross = at.hold != null ? num_(v[at.hold][c]) : NaN, rate = at.rate != null ? num_(v[at.rate][c]) : NaN, tds = at.tds != null ? num_(v[at.tds][c]) : NaN;
           if (!isNaN(gross) && (/interest|other/i.test(name) || (/dividend/i.test(name) && rate > 0))) reitTax += gross;
           if (!isNaN(tds)) reitTds += tds;
@@ -1434,7 +1437,8 @@ function appPayoutLedger_(ss) {
   const v = findSheet_(ss, CONFIG.TABS.payouts).getDataRange().getValues();
   const H0 = v[0].map(str_), H1 = (v[1] || []).map(str_), out = { sgb: [], reit: [], div: [] };
   const fyOf = d => fyName_(d.getMonth() >= 3 ? d.getFullYear() : d.getFullYear() - 1);
-  // A REIT distribution belongs to the year it is paid; the quarter label only says which quarter it was earned in
+  // A REIT distribution belongs to the year in its quarter label ("FY 26/27 - Q1"); without a label, the year it was paid
+  const fyOfQ = (q, d) => { const m = /FY\s*'?(\d{2})\s*[\/-]\s*'?(\d{2})/i.exec(q || ''); return m ? 'FY ' + m[1] + '-' + m[2] : fyOf(d); };
   // SGB coupons: one column per bond, dates in column A
   const qc = H0.findIndex(h => /^quarter$/i.test(h));
   for (let c = 1; c < (qc > 0 ? qc : 1); c++) {
@@ -1460,12 +1464,12 @@ function appPayoutLedger_(ss) {
         const parts = R.cols.filter(k => !/^total$/i.test(k.part)).map(k => ({ n: k.part, gross: num_(v[at.hold][k.c]) || 0, tds: at.tds != null ? num_(v[at.tds][k.c]) || 0 : 0, rate: at.rate != null ? num_(v[at.rate][k.c]) : NaN }))
           .filter(x => x.gross);
         const net = get(at.net, /^total$/i);
-        out.reit.push({ k: dayKey_(date.getTime()), fy: fyOf(date), q, what: R.name, gross: total, tds: sum_(parts.map(x => x.tds)), net: isNaN(net) ? total - sum_(parts.map(x => x.tds)) : net, parts });
+        out.reit.push({ k: dayKey_(date.getTime()), fy: fyOfQ(q, date), q, what: R.name, gross: total, tds: sum_(parts.map(x => x.tds)), net: isNaN(net) ? total - sum_(parts.map(x => x.tds)) : net, parts });
       });
     };
     for (let r = 2; r < v.length; r++) {
       const label = str_(v[r][pc]);
-      if (/^per unit/i.test(label)) { flush(); date = v[r][pc - 1] instanceof Date ? v[r][pc - 1] : null; q = str_(v[r][pc - 2]); at = {}; }
+      if (/^per unit/i.test(label)) { flush(); const x = v[r][pc - 1]; date = x instanceof Date ? x : stmtDate_(x) || rateDate_(x); q = str_(v[r][pc - 2]); at = {}; }
       else if (/for your holding/i.test(label)) at.hold = r;
       else if (/^tds rate/i.test(label)) at.rate = r;
       else if (/^tds amount/i.test(label)) at.tds = r;
@@ -2114,7 +2118,7 @@ function appCheck_(ss, W, A, X, I, closes, now, R2) {
       ['hc', 'Housing cost', I && X && X.housingMonthly != null ? X.housingMonthly * 12 / I.grossInc : null, 'pct', 'Household and utilities ÷ gross income · 28% or less', v => v <= .28 ? 'g' : 'r', [['Household and utilities, yearly', X && X.housingMonthly != null ? X.housingMonthly * 12 : null], ['Gross income', I ? I.grossInc : null]]],
       ['da', 'Debt to assets', W.assets ? W.liab / W.assets : null, 'x2', 'Total debt ÷ total assets · 0.30 or less', v => v <= .3 ? 'g' : v <= .5 ? 'a' : 'r', [['Liabilities', W.liab], ['Assets', W.assets]]],
       ['tr', 'Tax rate', I ? I.sel.tax / I.grossInc : null, 'pct', 'Estimated tax ÷ gross income', null, [['Tax, estimated', I ? I.sel.tax : null], ['Gross income', I ? I.grossInc : null]]],
-      ['hw', 'Hourly worth', I && workHours_(now) ? I.grossInc / workHours_(now) : null, 'inrh', 'Time billionaire', null, [['Gross income, full year', I ? I.grossInc : null], ['Working hours', workHours_(now)]]]
+      ['hw', 'Hourly worth', I && workHours_(now) ? I.grossInc / workHours_(now) : null, 'inrh', 'Gross income ÷ working hours · ' + fyName_(fyStart_(now)), null, (WY => [['Gross income, full year', I ? I.grossInc : null], ['Weekdays, 1 Apr to 31 Mar', String(WY.weekdays)], ['Holidays', '− ' + WY.holidays], ['Leave', '− ' + WY.leave], ['Working days', String(WY.days)], ['Hours a day', String(WY.perDay)], ['Working hours', WY.hours.toLocaleString('en-IN')]])(workYear_(now))]
     ].forEach(([id, n, v, fmt, sub, judge, kv]) => { if (v != null && isFinite(v)) R.push({ id, n, v, fmt, sub, st: judge ? judge(v) : null, kv: kv.filter(x => x[1] != null), band: RATIO_BANDS_[id] || null }); });
   }
   // Insurance: the Insurance block on the Income & estimations tab
@@ -2274,12 +2278,14 @@ function appA1_(r, c) { let s = ''; for (c++; c > 0; c = Math.floor((c - 1) / 26
 /* ---------- Hourly worth ---------- */
 
 /** Working hours in this financial year: weekdays, less holidays and leave, times hours a day (CONFIG.WORK). */
-function workHours_(now) {
+function workYear_(now) {
   const W = CONFIG.WORK || { HOLIDAYS: 12, LEAVE: 30, HOURS: 8 }, y = fyStart_(now);
-  let days = 0;
-  for (let d = new Date(y, 3, 1); d < new Date(y + 1, 3, 1); d.setDate(d.getDate() + 1)) if (d.getDay() % 6 !== 0) days++;
-  return Math.max(0, days - W.HOLIDAYS - W.LEAVE) * W.HOURS;
+  let wd = 0;
+  for (let d = new Date(y, 3, 1); d < new Date(y + 1, 3, 1); d.setDate(d.getDate() + 1)) if (d.getDay() % 6 !== 0) wd++;
+  const days = Math.max(0, wd - W.HOLIDAYS - W.LEAVE);
+  return { weekdays: wd, holidays: W.HOLIDAYS, leave: W.LEAVE, days, perDay: W.HOURS, hours: days * W.HOURS };
 }
+function workHours_(now) { return workYear_(now).hours; }
 
 /* ---------- Employer benefits: SARs and gratuity ---------- */
 
