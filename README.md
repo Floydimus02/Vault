@@ -62,7 +62,7 @@ I show you the leak. You pull the lever.
 | Guard | Personal ratios | Savings rate, emergency cover, liquidity, debt service, housing cost, debt to assets, tax rate, each with a verdict; hourly worth, a reminder to be a time billionaire | Every tab above |
 | Guard | Insurance and coverage | Who is covered for what, premiums by year, the next renewal | **Insurance premiums** |
 | Guard | Locker | What's inside, every visit, what came in and went out | **Locker log** |
-| Guard | Passing on your assets | How each kind of asset reaches your family: joint, nominee or neither, with forms and documents | Built in, from [ARIA's guide](https://aria.org.in/1transfer-of-assets-on-death-of-the-holder/) |
+| Guard | Passing on your legacy | How each kind of asset reaches your family: joint, nominee or neither, with forms and documents | Built in, from [ARIA's guide](https://aria.org.in/1transfer-of-assets-on-death-of-the-holder/) |
 | Everywhere | Search, privacy, themes | Find any figure; one tap hides large amounts; light or dark | |
 | Inbox | The letter | Net worth, what moved, what needs you today | Every tab above |
 
@@ -106,7 +106,7 @@ I show you the leak. You pull the lever.
 - **Rewards in rupees.** What your points are worth, and when they expire.
 - **The locker, accounted for.** What is inside, who went in, what came out.
 - **What an hour of your work is worth.** A reminder that time is the asset you can't buy back.
-- **What your family will need.** How every asset passes on: the forms, the papers, the order.
+- **Your legacy, made easy to receive.** How each asset reaches your family: the forms, the papers, the order.
 
 <p align="center">
   <img src="assets/screens-light-3.png#gh-light-mode-only" alt="Vault on three phones: Locker, Subscriptions and Insurance premiums">

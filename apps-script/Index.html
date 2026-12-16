@@ -1078,7 +1078,7 @@ function gratInfo() {
   ].map(function (k) { return '<div class="er"><span><b>' + esc(k[0]) + '</b><i>' + esc(k[2]) + '</i></span><span class="r"><b class="num">' + k[1] + '</b></span></div>'; }).join('')) + '<p class="note">Eligible after five years of continuous service. Paid in your full and final settlement when you leave.</p>';
 }
 
-/* ---------- Passing on your assets (Guard): a reference for family, organised from ARIA's guide ---------- */
+/* ---------- Passing on your legacy (Guard): a reference for family, organised from ARIA's guide ---------- */
 var PASS_URL = 'https://aria.org.in/1transfer-of-assets-on-death-of-the-holder/';
 var PASS = [
   { n: 'Bank accounts and FDs', one: 'Survivor or nominee claims with a trust declaration; bank settles in 15 days', lead: 'Each bank sets its rules within RBI guidelines', cases: [
@@ -1119,7 +1119,7 @@ var PASS = [
     ['Without a will', [['Result', 'A family arrangement is the cheapest route; the legal process is slow, costly and can carry high stamp duty']]]] }
 ];
 function vPass() {
-  return '<section class="card" style="padding-bottom:6px"><h2 class="ttl">Passing on your assets</h2><p class="small" style="margin:10px 0 0">Keep ready for every claim</p><div class="pchips"><span>Death certificate</span><span>Claimant ID and KYC</span><span>Cancelled cheque</span><span>Nominee or heir proof</span></div>' +
+  return '<section class="card" style="padding-bottom:6px"><h2 class="ttl">Passing on your legacy</h2><p class="small" style="margin:10px 0 0">Keep ready for every claim</p><div class="pchips"><span>Death certificate</span><span>Claimant ID and KYC</span><span>Cancelled cheque</span><span>Nominee or heir proof</span></div>' +
     PASS.map(function (x, i) { return '<button type="button" class="rowbtn" data-act="pass" data-v="' + i + '"><span class="rl"><span>' + esc(x.n) + '</span><span class="sub">' + esc(x.one) + '</span></span><span class="ms chev" style="font-size:16px">chevron_right</span></button>'; }).join('') +
     '<a class="src" href="' + PASS_URL + '" target="_blank" rel="noopener">Full guide: ARIA, Transfer of assets on death of the holder ↗</a></section>';
 }
