@@ -40,6 +40,10 @@ const CONFIG = {
   // Holdings left out of net worth and every other figure, matched on name, class, custodian and vehicle.
   // Stock appreciation rights are paper value until a liquidity event, and even then only the gain is paid.
   EXCLUDE: /stock appreciation right/i,
+  // Hourly worth on Guard: gross income ÷ (weekdays in the financial year − holidays − leave) × hours a day
+  WORK: { HOLIDAYS: 12, LEAVE: 30, HOURS: 8 },
+  // Gratuity: the lifetime tax-free limit for private-sector employees (section 10(10), Income-tax Act 1961)
+  GRATUITY_TAX_FREE: 2000000,
   CLOSE_LABEL: 'Midnight',        // Shown in the email; match it to the recordDailyClose trigger's time.
   // Holdings shown in "Rewards and balances", matched on vehicle and instrument.
   // Points: write Amount: T as =(points*paise)/100, e.g. =(492*20)/100 for 492 points at 20 paise each.
@@ -286,7 +290,7 @@ function readMarkets_(ss) {
     ['Gold 24K · 10 g', /^gold\s*-\s*24k$/i, 'inr'], ['Gold 22K · 10 g', /^gold\s*-\s*22k$/i, 'inr'], ['Silver 999 · kg', /^silver\s*-\s*999k?$/i, 'inr'],
     ['Crude oil · barrel', /^(crude(\s*oil)?|brent(\s*crude)?|wti(\s*crude)?)(\s*[-·(]?\s*(brent|wti|usd|\$)\)?)?$/i, 'usd']
   ];
-  const list = []; let cpi = null, repo = null, cpiDate = null, repoDate = null;
+  const list = []; let cpi = null, repo = null, cpiDate = null, repoDate = null, cpiPrev = null, repoPrev = null, repoPrevDate = null;
   for (let r = 0; r < v.length; r++) for (let c = 0; c < v[r].length; c++) {
     const s = str_(v[r][c]);
     WANT.forEach(([label, re, kind, name]) => {
@@ -300,10 +304,14 @@ function readMarkets_(ss) {
       list.push({ label, name: name || label, kind, val, prev, prevSrc });
     });
     if (/^inflation$/i.test(s)) { const a = num_((v[r + 1] || [])[c + 2]), b = num_(v[r][c + 2]); cpi = !isNaN(a) && a < 1 ? a : (!isNaN(b) && b < 1 ? b : null);
-      const da = (v[r + 1] || [])[c + 1], db = v[r][c + 1]; cpiDate = cpi === a && da instanceof Date ? da : (db instanceof Date ? db : null); }
-    if (/^repo rate$/i.test(s)) { const x = num_((v[r + 1] || [])[c]); if (!isNaN(x)) { repo = x; const d = (v[r + 1] || [])[c - 1]; repoDate = d instanceof Date ? d : null; } }
+      const da = rateDate_((v[r + 1] || [])[c + 1]), db = rateDate_(v[r][c + 1]); cpiDate = cpi === a && da ? da : db;
+      // The row below holds the latest release; the row with the label holds the release before it
+      cpiPrev = cpi === a && !isNaN(b) && b < 1 ? b : null; }
+    if (/^repo rate$/i.test(s)) { const x = num_((v[r + 1] || [])[c]); if (!isNaN(x)) { repo = x; repoDate = rateDate_((v[r + 1] || [])[c - 1]); } }
+    // The previous repo rate, typed under an "RBI Repo Rate" label with the date it took effect to its left
+    if (/^rbi repo rate$/i.test(s)) { let x = num_((v[r + 1] || [])[c]); if (!isNaN(x)) { if (x > 1) x /= 100; repoPrev = x; repoPrevDate = rateDate_((v[r + 1] || [])[c - 1]); } }
   }
-  return { list, cpi, repo, cpiDate, repoDate };
+  return { list, cpi, repo, cpiDate, repoDate, cpiPrev, repoPrev, repoPrevDate };
 }
 
 /** Finds the row whose cells name at least 10 months; returns that row and each month's column. */
@@ -398,7 +406,7 @@ function readIncomeTax_(ss, now) {
   const runGross = at(null, r => r.sec === 'e' && !isOneOff(r)), runTds = at(tds), runPf = at(pf);
   const ahead = 11 - lastIdx;
   const pay = {
-    gross, ded, tds, lastIdx, runGross, ahead,
+    gross, ded, tds, lastIdx, runGross, ahead, basicLast: at(null, r => r.sec === 'e' && /basic/i.test(r.item)),
     grossToDate: sum_(gross), tdsToDate: sum_(tds), takeHomeToDate: sum_(gross) - sum_(ded),
     grossFY: sum_(gross) + ahead * runGross, tdsFY: sum_(tds) + ahead * runTds, pfFY: sum_(pf) + ahead * runPf
   };
@@ -503,19 +511,18 @@ function readPayouts_(ss, Y) {
   if (pc > 0) {
     const end = sc > 0 ? sc : H0.length, comps = [];
     for (let c = pc + 1; c < end; c++) if (H1[c]) comps.push({ c, name: H1[c] });
-    // A distribution counts in the year its quarter label names ("FY 26/27 - Q1"); without a label, the year it was paid
-    const thisFy = fyName_(Y), ofFy = (q, d) => { const m = /FY\s*'?(\d{2})\s*[\/-]\s*(\d{2})/i.exec(q || ''); return m ? 'FY ' + m[1] + '-' + m[2] === thisFy : inFy(d); };
-    let date = null, q = '', at = {};
+    // A distribution is income of the year it is paid (section 115UA), whatever quarter it was earned in
+    let date = null, at = {};
     for (let r = 2; r < v.length; r++) {
       const label = str_(v[r][pc]);
-      if (/^per unit/i.test(label)) { date = v[r][pc - 1] instanceof Date ? v[r][pc - 1] : null; q = str_(v[r][pc - 2]); at = {}; }
+      if (/^per unit/i.test(label)) { date = v[r][pc - 1] instanceof Date ? v[r][pc - 1] : null; at = {}; }
       else if (/for your holding/i.test(label)) at.hold = r;
       else if (/^tds rate/i.test(label)) at.rate = r;
       else if (/^tds amount/i.test(label)) at.tds = r;
-      else if (/^net distribution/i.test(label) && date && ofFy(q, date)) {
+      else if (/^net distribution/i.test(label) && inFy(date)) {
         comps.forEach(({ c, name }) => {
           const n = num_(v[r][c]);
-          if (/^total$/i.test(name)) { if (!isNaN(n)) { reitNet += n; if (inFy(date)) { cash[mIdx(date)] += n; reitCash[mIdx(date)] += n; } } return; }
+          if (/^total$/i.test(name)) { if (!isNaN(n)) { reitNet += n; cash[mIdx(date)] += n; reitCash[mIdx(date)] += n; } return; }
           const gross = at.hold != null ? num_(v[at.hold][c]) : NaN, rate = at.rate != null ? num_(v[at.rate][c]) : NaN, tds = at.tds != null ? num_(v[at.tds][c]) : NaN;
           if (!isNaN(gross) && (/interest|other/i.test(name) || (/dividend/i.test(name) && rate > 0))) reitTax += gross;
           if (!isNaN(tds)) reitTds += tds;
@@ -1306,6 +1313,7 @@ function buildAppDataNow_() {
     payslips: run('Payslips', () => appPayslips_(ss, now), []),
     spend: run('Spend', () => appSpend_(X, loan, ledger, ss, now), null),
     invest: run('Invest', () => appInvest_(ss, W, A, ref), null),
+    benefits: run('Employer benefits', () => appBenefits_(ss, I, now), null),
     holdings: run('Holdings', () => appHoldings_(ss, W, A, I, ref, now), {}),
     epf: run('EPF', () => appEpf_(ss), null),
     loan,
@@ -1363,8 +1371,13 @@ function appHome_(W, A, M, closes, ref, loan, now) {
     if (x.prev > 0) ch.d = { v: x.prev, src: x.prevSrc };
     return { label: x.label, name: x.name, kind: x.kind, val: x.val, pct: ch.d && ch.d.v ? (x.val - ch.d.v) / Math.abs(ch.d.v) : null, ch };
   });
-  if (M.cpi != null) markets.push({ label: 'Inflation', kind: 'pct', val: M.cpi, pct: null, asOf: M.cpiDate ? dayKey_(M.cpiDate.getTime()) : null });
-  if (M.repo != null) markets.push({ label: 'RBI repo rate', kind: 'pct', val: M.repo, pct: null, asOf: M.repoDate ? dayKey_(M.repoDate.getTime()) : null });
+  // Rates move rarely, so each is compared with its previous published figure: inflation with the release before (from the sheet),
+  // the repo rate with the rate before its last change (from the nightly records, newest first). The change is in percentage points.
+  const lastOther = (label, val) => { for (let i = closes.length - 1; i >= 0; i--) { const x = closes[i].mkt ? Number(closes[i].mkt[label]) : NaN; if (!isNaN(x) && Math.abs(x - val) > 1e-9) return x; } return null; };
+  if (M.cpi != null) { const pv = M.cpiPrev != null ? M.cpiPrev : lastOther('Inflation', M.cpi);
+    markets.push({ label: 'Inflation', kind: 'pct', val: M.cpi, pct: null, prev: pv, prevSrc: M.cpiPrev != null ? 'previous release' : pv != null ? 'previous figure on record' : null, asOf: M.cpiDate ? dayKey_(M.cpiDate.getTime()) : null }); }
+  if (M.repo != null) { const pv = M.repoPrev != null && Math.abs(M.repoPrev - M.repo) > 1e-9 ? M.repoPrev : lastOther('RBI repo rate', M.repo);
+    markets.push({ label: 'RBI repo rate', kind: 'pct', val: M.repo, pct: null, prev: pv, prevSrc: pv != null ? 'rate before the last change' : null, asOf: M.repoDate ? dayKey_(M.repoDate.getTime()) : null }); }
   // Movers: each holding's value now against its value in the last close.
   let movers = [], moveShare = null, shown = 0;
   if (d1) {
@@ -1421,8 +1434,7 @@ function appPayoutLedger_(ss) {
   const v = findSheet_(ss, CONFIG.TABS.payouts).getDataRange().getValues();
   const H0 = v[0].map(str_), H1 = (v[1] || []).map(str_), out = { sgb: [], reit: [], div: [] };
   const fyOf = d => fyName_(d.getMonth() >= 3 ? d.getFullYear() : d.getFullYear() - 1);
-  // A REIT distribution belongs to the year in its quarter label ("FY 26/27 - Q1"), not the day it was paid
-  const fyOfQ = (q, d) => { const m = /FY\s*'?(\d{2})\s*[\/-]\s*(\d{2})/i.exec(q || ''); return m ? 'FY ' + m[1] + '-' + m[2] : fyOf(d); };
+  // A REIT distribution belongs to the year it is paid; the quarter label only says which quarter it was earned in
   // SGB coupons: one column per bond, dates in column A
   const qc = H0.findIndex(h => /^quarter$/i.test(h));
   for (let c = 1; c < (qc > 0 ? qc : 1); c++) {
@@ -1448,7 +1460,7 @@ function appPayoutLedger_(ss) {
         const parts = R.cols.filter(k => !/^total$/i.test(k.part)).map(k => ({ n: k.part, gross: num_(v[at.hold][k.c]) || 0, tds: at.tds != null ? num_(v[at.tds][k.c]) || 0 : 0, rate: at.rate != null ? num_(v[at.rate][k.c]) : NaN }))
           .filter(x => x.gross);
         const net = get(at.net, /^total$/i);
-        out.reit.push({ k: dayKey_(date.getTime()), fy: fyOfQ(q, date), q, what: R.name, gross: total, tds: sum_(parts.map(x => x.tds)), net: isNaN(net) ? total - sum_(parts.map(x => x.tds)) : net, parts });
+        out.reit.push({ k: dayKey_(date.getTime()), fy: fyOf(date), q, what: R.name, gross: total, tds: sum_(parts.map(x => x.tds)), net: isNaN(net) ? total - sum_(parts.map(x => x.tds)) : net, parts });
       });
     };
     for (let r = 2; r < v.length; r++) {
@@ -1715,6 +1727,16 @@ function stmtDate_(x) {
   if (m) { const y = +m[3] < 100 ? 2000 + +m[3] : +m[3]; return new Date(y, +m[2] - 1, +m[1]); }
   m = s.match(/^(\d{1,2})[\/\-. ]([A-Za-z]{3,9})[\/\-., ]+(\d{2,4})$/);
   if (m) { const mo = 'janfebmaraprmayjunjulaugsepoctnovdec'.indexOf(m[2].slice(0, 3).toLowerCase()); if (mo >= 0) { const y = +m[3] < 100 ? 2000 + +m[3] : +m[3]; return new Date(y, mo / 3, +m[1]); } }
+  return null;
+}
+/** A published rate's date, as a date or as text: "12 Nov 2026", "Nov 12, 2026", "Nov 2026", "October 2026", "Oct-26". A month alone means its first day. */
+function rateDate_(x) {
+  const d = stmtDate_(x); if (d) return d;
+  const s = str_(x), mo = t => 'janfebmaraprmayjunjulaugsepoctnovdec'.indexOf(t.slice(0, 3).toLowerCase()) / 3, yr = y => +y < 100 ? 2000 + +y : +y;
+  let m = s.match(/^([A-Za-z]{3,9})\.?\s+(\d{1,2}),?\s+(\d{4})$/);
+  if (m && mo(m[1]) >= 0) return new Date(yr(m[3]), mo(m[1]), +m[2]);
+  m = s.match(/^([A-Za-z]{3,9})[\s\-',.]+(\d{2,4})$/);
+  if (m && mo(m[1]) >= 0) return new Date(yr(m[2]), mo(m[1]), 1);
   return null;
 }
 /** The Loan schedule tab's statement lines (date, details, debit, credit, balance), oldest first, with the details block above them. */
@@ -2091,7 +2113,8 @@ function appCheck_(ss, W, A, X, I, closes, now, R2) {
       ['ds', 'Debt service', net && X && X.emiMonthly != null ? X.emiMonthly * 12 / net : null, 'x2', 'Loan EMIs ÷ take-home · 0.30 or less', v => v <= .3 ? 'g' : 'r', [['EMIs, yearly', X && X.emiMonthly != null ? X.emiMonthly * 12 : null], ['Take-home', net]]],
       ['hc', 'Housing cost', I && X && X.housingMonthly != null ? X.housingMonthly * 12 / I.grossInc : null, 'pct', 'Household and utilities ÷ gross income · 28% or less', v => v <= .28 ? 'g' : 'r', [['Household and utilities, yearly', X && X.housingMonthly != null ? X.housingMonthly * 12 : null], ['Gross income', I ? I.grossInc : null]]],
       ['da', 'Debt to assets', W.assets ? W.liab / W.assets : null, 'x2', 'Total debt ÷ total assets · 0.30 or less', v => v <= .3 ? 'g' : v <= .5 ? 'a' : 'r', [['Liabilities', W.liab], ['Assets', W.assets]]],
-      ['tr', 'Tax rate', I ? I.sel.tax / I.grossInc : null, 'pct', 'Estimated tax ÷ gross income', null, [['Tax, estimated', I ? I.sel.tax : null], ['Gross income', I ? I.grossInc : null]]]
+      ['tr', 'Tax rate', I ? I.sel.tax / I.grossInc : null, 'pct', 'Estimated tax ÷ gross income', null, [['Tax, estimated', I ? I.sel.tax : null], ['Gross income', I ? I.grossInc : null]]],
+      ['hw', 'Hourly worth', I && workHours_(now) ? I.grossInc / workHours_(now) : null, 'inrh', 'Time billionaire', null, [['Gross income, full year', I ? I.grossInc : null], ['Working hours', workHours_(now)]]]
     ].forEach(([id, n, v, fmt, sub, judge, kv]) => { if (v != null && isFinite(v)) R.push({ id, n, v, fmt, sub, st: judge ? judge(v) : null, kv: kv.filter(x => x[1] != null), band: RATIO_BANDS_[id] || null }); });
   }
   // Insurance: the Insurance block on the Income & estimations tab
@@ -2246,3 +2269,91 @@ function appSubs_(ss, now) {
 }
 
 function appA1_(r, c) { let s = ''; for (c++; c > 0; c = Math.floor((c - 1) / 26)) s = String.fromCharCode(65 + (c - 1) % 26) + s; return s + (r + 1); }
+
+
+/* ---------- Hourly worth ---------- */
+
+/** Working hours in this financial year: weekdays, less holidays and leave, times hours a day (CONFIG.WORK). */
+function workHours_(now) {
+  const W = CONFIG.WORK || { HOLIDAYS: 12, LEAVE: 30, HOURS: 8 }, y = fyStart_(now);
+  let days = 0;
+  for (let d = new Date(y, 3, 1); d < new Date(y + 1, 3, 1); d.setDate(d.getDate() + 1)) if (d.getDay() % 6 !== 0) days++;
+  return Math.max(0, days - W.HOLIDAYS - W.LEAVE) * W.HOURS;
+}
+
+/* ---------- Employer benefits: SARs and gratuity ---------- */
+
+/** Whole years, months and days from a to b. */
+function ymd_(a, b) {
+  let y = b.getFullYear() - a.getFullYear(), m = b.getMonth() - a.getMonth(), d = b.getDate() - a.getDate();
+  if (d < 0) { m--; d += new Date(b.getFullYear(), b.getMonth(), 0).getDate(); }
+  if (m < 0) { y--; m += 12; }
+  return { y, m, d };
+}
+/** Years that count for gratuity: completed years, plus one for a part-year over six months. */
+function gratYears_(s) { return s.y + (s.m > 6 || (s.m === 6 && s.d > 0) ? 1 : 0); }
+
+/**
+ * Employer benefits on the Portfolio tab. Tracked on Grow, never counted in net worth.
+ * SARs: a label block (Type, By, Grant date, Quantity, Exercise price, Total value, optional Current value per unit)
+ * and a vesting table headed "Vesting period" with Vested % and Vested quantity.
+ * Gratuity: a table under a "Gratuity" title with Employer, Joining date, Exit date, Last drawn wages and Amount paid out.
+ * The row whose exit date reads "Current" is today's employer; its wages come from the payslip register.
+ */
+function appBenefits_(ss, I, now) {
+  const sh = findSheet_(ss, CONFIG.TABS.portfolio), v = vals_(sh), out = { sars: null, gratuity: null };
+  const asDate = x => x instanceof Date ? x : (typeof x === 'number' && x > 20000 && x < 80000 ? new Date(Math.round((x - 25569) * 864e5)) : stmtDate_(x) || rateDate_(x));
+  const today = startOfDay_(now), key = d => dayKey_(d.getTime());
+  // SARs
+  for (let r = 0; r < v.length && !out.sars; r++) for (let c = 0; c < v[r].length - 1; c++) {
+    if (!/^type$/i.test(str_(v[r][c])) || !/sar|stock appreciation/i.test(str_(v[r][c + 1]))) continue;
+    const L = {};
+    for (let k = r; k < Math.min(v.length, r + 12); k++) { const l = str_(v[k][c]).toLowerCase(); if (l) L[l] = v[k][c + 1]; }
+    const pick = re => { const k = Object.keys(L).find(x => re.test(x)); return k ? L[k] : null; };
+    const S = { by: str_(pick(/^by$|employer|company/)), qty: num_(pick(/^quantity|^units/)), strike: num_(pick(/exercise|strike/)), fmv: num_(pick(/current value|value per unit|fair value|fmv/)), steps: [] };
+    const g = asDate(pick(/grant date/)); S.grant = g ? key(g) : null;
+    S.grantValue = num_(pick(/total value|grant value/)); if (isNaN(S.grantValue) && S.qty > 0 && S.strike > 0) S.grantValue = S.qty * S.strike;
+    // Vesting table
+    for (let k = r; k < v.length; k++) { const j = v[k].findIndex(x => /^vesting (period|date)/i.test(str_(x))); if (j < 0) continue;
+      const H = v[k].map(str_), pc = H.findIndex(h => /vested\s*%|percent/i.test(h)), qc = H.findIndex(h => /vested quantity|units/i.test(h));
+      for (let q = k + 1; q < v.length; q++) { const d = asDate(v[q][j]); if (!d) break;
+        let p = pc >= 0 ? num_(v[q][pc]) : NaN; if (p > 1) p /= 100;
+        const n = qc >= 0 ? num_(v[q][qc]) : (S.qty > 0 && !isNaN(p) ? S.qty * p : NaN);
+        S.steps.push({ k: key(d), pct: isNaN(p) ? null : p, qty: isNaN(n) ? null : n }); }
+      break; }
+    S.steps.sort((a, b) => a.k < b.k ? -1 : 1);
+    S.vestedQty = sum_(S.steps.filter(x => x.k <= key(today)).map(x => x.qty || 0));
+    ['qty', 'strike', 'fmv', 'grantValue'].forEach(f => { if (isNaN(S[f])) S[f] = null; });
+    out.sars = S;
+  }
+  // Gratuity
+  for (let r = 0; r < v.length - 1 && !out.gratuity; r++) for (let c = 0; c < v[r].length; c++) {
+    if (!/^gratuity$/i.test(str_(v[r][c]))) continue;
+    let h = -1; for (let k = r + 1; k < Math.min(v.length, r + 4); k++) if (v[k].some(x => /^employer$/i.test(str_(x))) && v[k].some(x => /joining/i.test(str_(x)))) { h = k; break; }
+    if (h < 0) continue;
+    const H = v[h].map(str_), col = re => H.findIndex(x => re.test(x));
+    const K = { e: col(/^employer$/i), j: col(/joining/i), x: col(/exit|leaving|relieving/i), w: col(/wages|basic/i), p: col(/paid/i) };
+    const rows = [];
+    for (let k = h + 1; k < v.length; k++) { const emp = str_(v[k][K.e]); if (!emp) break;
+      const j = asDate(v[k][K.j]); if (!j) continue;
+      const xr = K.x >= 0 ? v[k][K.x] : '', x = /current|present|now/i.test(str_(xr)) || !str_(xr) ? null : asDate(xr);
+      rows.push({ emp, join: key(j), exit: x ? key(x) : null, current: !x, svc: ymd_(j, x || today), wages: K.w >= 0 ? num_(v[k][K.w]) : NaN, paid: K.p >= 0 ? num_(v[k][K.p]) : NaN, jd: j }); }
+    if (!rows.length) continue;
+    const cur = rows.filter(x => x.current).pop() || null, LIM = CONFIG.GRATUITY_TAX_FREE || 2000000;
+    const earlier = sum_(rows.filter(x => !x.current).map(x => isNaN(x.paid) ? 0 : x.paid));
+    const G = { rows: rows.map(x => ({ emp: x.emp, join: x.join, exit: x.exit, current: x.current, svc: x.svc, wages: isNaN(x.wages) ? null : x.wages, paid: isNaN(x.paid) ? null : x.paid })), earlier, limit: LIM, cur: null };
+    if (cur) {
+      // Wages under the Code on Social Security: basic, or half the month's regular gross if that is higher
+      const basic = I && I.pay ? I.pay.basicLast : NaN, half = I && I.pay ? I.pay.runGross / 2 : NaN;
+      const w = Math.max(isNaN(basic) ? 0 : basic, isNaN(half) ? 0 : half) || (isNaN(cur.wages) ? 0 : cur.wages);
+      const yrs = gratYears_(cur.svc), amt = 15 / 26 * w * yrs;
+      const fy = new Date(fyStart_(now), 3, 1), y0 = cur.jd < fy ? gratYears_(ymd_(cur.jd, fy)) : 0, a0 = 15 / 26 * w * y0;
+      const el = new Date(cur.jd); el.setFullYear(el.getFullYear() + 5);
+      G.cur = { emp: cur.emp, join: cur.join, elig: key(el), eligible: today >= el, svc: cur.svc, years: yrs, wages: w, basic: isNaN(basic) ? null : basic, half: isNaN(half) ? null : half,
+        amt, startYears: y0, startAmt: a0, added: amt - a0, headroom: LIM - earlier - amt, daysToElig: Math.max(0, Math.round((el - today) / 864e5)), progress: Math.min(1, (today - cur.jd) / (el - cur.jd)) };
+      G.rows.forEach(x => { if (x.current) x.amt = amt; });
+    }
+    out.gratuity = G;
+  }
+  return out.sars || out.gratuity ? out : null;
+}

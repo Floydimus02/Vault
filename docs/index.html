@@ -40,6 +40,23 @@ main{flex:1;overflow-y:auto;padding:14px 14px 28px;display:flex;flex-direction:c
 .ttl .info{width:44px;height:44px;margin:-12px -10px -12px auto}
 .ttl .info .ms{font-size:18px;color:var(--mute)}
 .sbody .note+.note{margin-top:12px}
+.tbl{font-size:12.5px;font-weight:600;color:var(--acc)}
+.pchips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 8px}.pchips span{font-size:12px;padding:3px 9px;border-radius:999px;background:var(--chip);border:1px solid var(--line)}
+.src{display:block;margin-top:10px;padding-top:10px;border-top:1px solid var(--line);font-size:13px;color:var(--acc);font-weight:600;text-decoration:none}
+.sc{margin-top:10px;padding:10px 12px;border-radius:12px;background:var(--chip)}.sch{font-size:13px;font-weight:700;margin-bottom:4px}
+.kv2{display:grid;grid-template-columns:6em minmax(0,1fr);gap:8px;padding:3px 0;font-size:13px}.kv2 span{color:var(--mute)}.kv2 b{font-weight:500}
+.hv{display:grid;grid-template-columns:minmax(0,1fr) auto auto;column-gap:14px;align-items:baseline;margin-top:4px}.hv .r{text-align:right}.hv b.r{font-size:15px;white-space:nowrap}
+.vt{position:relative;margin:12px 0 4px;padding-top:20px}.vt .tm{position:absolute;top:0;transform:translateX(-50%);font-size:11px;font-weight:600;color:var(--ink)}
+.vt .trk{position:relative;height:10px;border-radius:5px;background:var(--chip)}.vt .vs{position:absolute;left:0;top:0;bottom:0;border-radius:5px 0 0 5px;background:var(--acc)}
+.vt .el{position:absolute;top:0;bottom:0;background:repeating-linear-gradient(135deg,var(--acc) 0 2px,transparent 2px 5px);opacity:.55}
+.vt .trk i{position:absolute;top:-3px;bottom:-3px;width:2px;margin-left:-1px;background:var(--card);box-shadow:0 0 0 1px var(--mute)}
+.vt em{position:absolute;top:-4px;bottom:-4px;width:2px;margin-left:-1px;border-radius:1px;background:var(--ink)}
+.vt .mk{position:relative;height:30px;margin-top:6px}.vt .mk span{position:absolute;transform:translateX(-50%);text-align:center;font-size:11px;line-height:1.3;color:var(--mute);white-space:nowrap}.vt .mk span:last-child{transform:translateX(-100%);text-align:right}
+.vkey{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:var(--mute)}.vkey span::before{content:"";display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px;vertical-align:-1px;background:var(--acc)}.vkey span.u::before{background:repeating-linear-gradient(135deg,var(--acc) 0 2px,transparent 2px 4px);opacity:.55}
+.tln .s{display:grid;grid-template-columns:16px minmax(0,1fr) auto;gap:2px 10px;padding:8px 0;font-size:14px;align-items:baseline;border-top:1px solid var(--line)}.tln .s i{width:10px;height:10px;border-radius:50%;border:2px solid var(--acc);align-self:center}.tln .s.done i{background:var(--acc)}.tln .s b{white-space:nowrap}.tln .s small{grid-column:2/-1;font-size:12px;color:var(--mute)}
+.wr{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) minmax(0,1fr);gap:8px;padding:7px 0;font-size:13px;border-top:1px solid var(--line)}.wr.h{border-top:0;font-size:12px;color:var(--mute)}.wr>*:not(:first-child){text-align:right}.wr b{white-space:nowrap}.wr i{font-style:normal;font-size:11px;color:var(--mute)}
+.er{display:flex;justify-content:space-between;gap:10px;padding:8px 0;font-size:14px;border-top:1px solid var(--line)}.er span{display:grid}.er i{font-style:normal;font-size:12px;color:var(--mute)}.er .r{text-align:right}.er b{white-space:nowrap;font-weight:600}
+.fx{margin:4px 0 6px;padding:10px 12px;border-radius:10px;background:var(--chip);font-weight:600;font-size:15px}
 .ins{font-size:14px;line-height:1.45;color:var(--ink);margin:8px 0 0;padding-top:10px;border-top:1px solid var(--line)}
 .bl{margin:8px 0 0}
 .bl>div{display:grid;gap:3px;padding:12px 0;border-top:1px solid var(--line);line-height:1.4}
@@ -277,7 +294,7 @@ nav.tabs button.on .ms{font-variation-settings:'wght' 500}
 'use strict';
 /* ---------- State ---------- */
 var INFO = [];
-var D = null, S = { tab: 'home', page: null, hid: null, sheet: null, taxFy: 0, payFy: 0, payMode: 'm', payMonth: null, alloc: 'fn', openType: null, loanView: 'now', spendView: 'm', nwRange: 'w', q: '', searchOpen: false, phI: 0 };
+var D = null, S = { tab: 'home', page: null, hid: null, sheet: null, taxFy: 0, payFy: 0, payMode: 'm', payMonth: null, alloc: 'fn', openType: null, loanView: 'now', spendView: 'm', earnView: 'y', nwRange: 'w', q: '', searchOpen: false, phI: 0 };
 var LS = { get: function (k, d) { try { var v = localStorage.getItem('vault_' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
   set: function (k, v) { try { localStorage.setItem('vault_' + k, JSON.stringify(v)); } catch (e) {} } };
 var mask = LS.get('mask', false), theme = LS.get('theme', null);
@@ -563,18 +580,27 @@ function vHome() {
       'last close': ['Last session close', 'The sheet gives the change since the market\'s last close.'],
       'previous day': ['Previous day\'s rate', 'Currencies trade round the clock with no single close, so each rate is compared with the previous day\'s rate in the sheet.']
     };
+    var YDAY = (function () { var d = new Date(D.today + 'T12:00:00'); d.setDate(d.getDate() - 1); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); })();
     var mrow = function (m) {
       var lvl = m.kind === 'pct' ? pct(m.val, 2) : m.kind === 'inr' ? inr(m.val) : m.kind === 'fx' ? '₹' + m.val.toFixed(2) : m.kind === 'usd' ? '$' + m.val.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : m.val.toLocaleString('en-IN', { maximumFractionDigits: 2 });
       // Currencies and crude: a rise is bad news (the rupee weaker, oil dearer), so up is red and down is green
       var inv = m.kind === 'fx' || /crude/i.test(m.label), c = m.ch && m.ch[MR], p = null, since = '';
+      // The baseline's date sits under the change when it is older than yesterday (a record from days ago, or a longer period)
+      if (m.kind !== 'pct' && c && c.v && c.k && c.k < YDAY) since = dayShort(c.k);
       if (m.kind !== 'pct') {
         if (c && c.v) { p = (m.val - c.v) / Math.abs(c.v); mInfo(c.src ? (BASE[c.src] || [cap(c.src)])[0] : 'Vault\'s midnight record, ' + dayShort(c.k), c.src ? (BASE[c.src] || [, ''])[1] : 'The price source gives today\'s rate only, with no previous close. Vault saves every price at midnight, so the change is against the last of those saves' + (c.held ? ' that has a value; the latest one missed this market' : '') + '.', m.name || m.label); }
       }
-      if (m.kind === 'pct' && m.asOf) mInfo('Not compared', 'Published figures that change rarely, so there is no daily change. Each shows its latest published figure, dated here.', m.label + ' (' + dayShort(m.asOf) + ')');
-      var right = m.kind === 'pct' ? '<span></span>'
+      // Rates: change in percentage points against the previous published figure, the publish date below it. A rise is red: prices and loan rates go up.
+      var pp = m.kind === 'pct' && m.prev != null ? m.val - m.prev : null;
+      if (m.kind === 'pct') mInfo(m.prevSrc === 'previous release' ? 'Previous release' : m.prevSrc === 'rate before the last change' ? 'Rate before the last change' : 'Previous figure on record',
+        m.prevSrc === 'previous release' ? 'Inflation is published once a month. The change is in percentage points against the month before, from the sheet; the date is when the latest figure came out. A rise shows red.'
+        : m.prevSrc === 'rate before the last change' ? 'The RBI changes the repo rate only at some policy meetings. The change is in percentage points against the rate before the last change, from Vault\'s midnight records; the date is when the current rate took effect. A rise shows red, as loan rates follow it.'
+        : 'Vault has no earlier figure on record yet, so there is no change to show; the date is when the latest figure came out.', m.label);
+      var right = m.kind === 'pct' ? '<span style="display:flex;flex-direction:column;align-items:flex-end;gap:1px">' + (pp != null ? '<span class="num ' + (Math.abs(pp) < 1e-9 ? '' : cls(-pp)) + '" style="font-weight:600;white-space:nowrap">' + (pp > 0 ? '+' : pp < 0 ? '−' : '') + (Math.abs(pp) * 100).toFixed(2) + ' pp</span>' : '<span class="small">—</span>') + (m.asOf ? '<span class="small" style="white-space:nowrap">' + dayShort(m.asOf) + '</span>' : '') + '</span>'
         : p != null ? '<span style="display:flex;flex-direction:column;align-items:flex-end;gap:1px"><span class="num ' + cls(inv ? -p : p) + '" style="font-weight:600">' + pct(p, 2, true) + '</span>' + (since ? '<span class="small">' + since + '</span>' : '') + '</span>'
         : '<span class="small" style="text-align:right">—</span>';
-      return '<div class="grid3" style="padding:8px 0;border-bottom:1px solid var(--line);font-size:14px"><span style="display:flex;align-items:center;gap:8px;min-width:0">' + mktBadge(m.label) + '<span>' + esc(m.name || m.label) + '</span></span><span class="num" style="text-align:right">' + lvl + '</span>' + right + '</div>';
+      // A two-line change cell (rates: change, then date) keeps the change on the row's line; the date hangs below it
+      return '<div class="grid3" style="padding:8px 0;border-bottom:1px solid var(--line);font-size:14px' + (m.kind === 'pct' || since ? ';align-items:baseline' : '') + '"><span style="display:flex;align-items:center;gap:8px;min-width:0">' + mktBadge(m.label) + '<span>' + esc(m.name || m.label) + '</span></span><span class="num" style="text-align:right">' + lvl + '</span>' + right + '</div>';
     };
     var MG = [['Indices', function (m) { return m.kind === 'idx'; }], ['Currencies', function (m) { return m.kind === 'fx'; }], ['Commodities', function (m) { return m.kind === 'inr' || m.kind === 'usd'; }], ['Rates', function (m) { return m.kind === 'pct'; }]], placed = [];
     MG.forEach(function (g) {
@@ -615,19 +641,23 @@ function vIncome() {
   var I = D.income, o = header('Earn') + '<main>';
   if (I) {
     var last = I.last, prevTot = last > 0 ? I.monthTot[last - 1] : null, ch = prevTot ? (I.monthTot[last] - prevTot) / prevTot : null;
-    o += '<section class="card"><h2 class="ttl" style="margin-bottom:12px">Income · ' + esc(I.fy) + '</h2><div class="stats">' +
-      stat('To date', inrC(I.toDate), 'Apr to ' + FYM[last]) + stat(FYM[last], inrC(I.monthTot[last]), ch == null ? '' : '<span class="' + cls(ch) + '">' + pct(ch, 1, true) + ' vs ' + FYM[last - 1] + '</span>') + stat('Full year, est.', inrC(I.fyEst), I.ahead + ' months ahead') + '</div>';
+    var yrV = S.earnView !== 'm';
+    o += '<section class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px"><h2 class="ttl">Income · ' + esc(yrV ? I.fy : FYM[last]) + '</h2><div class="seg" role="group" aria-label="Period" style="width:124px;flex:none"><button type="button" class="' + (!yrV ? 'on' : '') + '" aria-pressed="' + !yrV + '" data-act="earnview" data-v="m">' + esc(FYM[last]) + '</button><button type="button" class="' + (yrV ? 'on' : '') + '" aria-pressed="' + yrV + '" data-act="earnview" data-v="y">Year</button></div></div><div class="stats">' +
+      (yrV ? stat('To date', inrC(I.toDate), 'Apr to ' + FYM[last]) + stat(FYM[last], inrC(I.monthTot[last]), ch == null ? '' : '<span class="' + cls(ch) + '">' + pct(ch, 1, true) + ' vs ' + FYM[last - 1] + '</span>') + stat('Full year, est.', inrC(I.fyEst), I.ahead + ' months ahead')
+        : stat('Received in ' + FYM[last], inrC(I.monthTot[last]), ch == null ? '' : '<span class="' + cls(ch) + '">' + pct(ch, 1, true) + ' vs ' + FYM[last - 1] + '</span>') + (I.netLast != null ? stat('Net pay', inrC(I.netLast), 'after deductions') : '') + stat('Monthly average', inrC(sum(I.monthTot.slice(0, last + 1)) / (last + 1)), 'Apr to ' + FYM[last])) + '</div>';
     var vals = I.monthTot.map(function (v, j) { return j > last ? I.est : v; });
     o += '<div style="margin-top:14px">' + bars(vals, { labels: FYM, est: function (j) { return j > last; }, label: 'Monthly income, actual and estimated' }) + '</div>';
     o += '<div class="legend"><span><span class="sw" style="background:var(--acc)"></span>Actual</span><span><span class="sw" style="background:var(--proj);border:1px dashed var(--projb)"></span>Estimated from the ' + FYM[last] + ' payslip</span></div>';
     var peak = I.monthTot.slice(0, last + 1).reduce(function (a, v, j) { return v > I.monthTot[a] ? j : a; }, 0);
     o += '<p class="note">' + FYM[peak] + ' is the highest month so far at ' + inrC(I.monthTot[peak]) + '.</p></section>';
-    o += '<section class="card" style="padding-bottom:12px"><h2 class="ttl">By source · ' + FYM[last] + '</h2><div style="display:grid;grid-template-columns:24px minmax(0,1fr) auto 62px 16px;gap:8px;padding:10px 0 6px;border-bottom:1px solid var(--line)"><span></span><span class="th">Source</span><span class="th" style="text-align:right">Amount</span><span class="th" style="text-align:right">vs ' + FYM[Math.max(0, last - 1)] + '</span><span></span></div>';
+    o += '<section class="card" style="padding-bottom:12px"><h2 class="ttl">By source · ' + (yrV ? 'Apr to ' + FYM[last] : FYM[last]) + '</h2><div style="display:grid;grid-template-columns:24px minmax(0,1fr) auto 62px 16px;gap:8px;padding:10px 0 6px;border-bottom:1px solid var(--line)"><span></span><span class="th">Source</span><span class="th" style="text-align:right">Amount</span><span class="th" style="text-align:right">vs ' + FYM[Math.max(0, last - 1)] + '</span><span></span></div>';
     I.sources.forEach(function (s, i) {
-      var a = s.monthly ? s.m[last] : s.fy, p = s.monthly && last > 0 && s.m[last - 1] ? (s.m[last] - s.m[last - 1]) / s.m[last - 1] : null;
+      // Month view lists only sources paid by the month; yearly figures (savings and FD interest, capital gains) show in year view
+      if (!yrV && !s.monthly) return;
+      var a = s.monthly ? (yrV ? sum(s.m.slice(0, last + 1)) : s.m[last]) : s.fy, p = !yrV && s.monthly && last > 0 && s.m[last - 1] ? (s.m[last] - s.m[last - 1]) / s.m[last - 1] : null;
       o += '<button type="button" class="rowbtn" data-act="' + (s.id === 'salary' ? 'page' : 'source') + '" data-v="' + (s.id === 'salary' ? 'payslips' : esc(s.id)) + '" style="display:grid;grid-template-columns:24px minmax(0,1fr) auto 62px 16px;gap:8px">' + lico(incIcon(s.id)) + '<span>' + esc(s.n) + (s.monthly ? '' : '<span class="small"> · FY</span>') + '</span><span class="num" style="text-align:right;font-weight:700">' + inr(a) + '</span><span class="num ' + cls(p) + '" style="text-align:right;font-weight:600">' + (p == null ? '—' : pct(p, 1, true)) + '</span><span class="ms chev" style="font-size:16px">chevron_right</span></button>';
     });
-    o += '<p class="note" style="font-size:12px">Week-on-week appears only for sources logged weekly. None are.</p></section>';
+    o += '<p class="note" style="font-size:12px">' + (yrV ? 'Year view adds each source from April. The change column is for month view.' : 'Month view lists sources paid by the month. Savings interest, FD interest and capital gains are yearly figures, so they show in year view.') + '</p></section>';
   }
   o += vTax();
   return o + '</main>';
@@ -988,6 +1018,112 @@ function epfSplit() {
     row('var(--acc)', 'Employee share', ee) + row('var(--ink)', 'Employer share', er) + row('var(--soft)', 'Pension (EPS)', pen) + '</div>';
 }
 
+/* ---------- Employer benefits (Grow): tracked, never in net worth ---------- */
+function units(x) { return x == null ? '—' : Number(x).toLocaleString('en-IN', { maximumFractionDigits: 1 }); }
+function sarNext(S2) { return S2.steps.filter(function (x) { return x.k > D.today; })[0] || null; }
+function vBenefits() {
+  var B = D.benefits; if (!B || (!B.sars && !(B.gratuity && B.gratuity.cur))) return '';
+  var o = '<section class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h2 class="ttl">Employer benefits</h2><span class="pill a">Not in net worth</span></div><p class="small" style="margin:10px 0 2px">Tracked until paid out</p>';
+  if (B.sars) { var S2 = B.sars, nx = sarNext(S2);
+    o += '<button type="button" class="rowbtn" data-act="sars" style="flex-direction:column;align-items:stretch;gap:2px"><span style="display:flex;justify-content:space-between;align-items:baseline;gap:10px"><b>SARs</b><b class="num">' + units(S2.vestedQty) + ' of ' + units(S2.qty) + ' vested</b></span><span class="sub">' + (nx ? 'Next ' + units(nx.qty) + ' on ' + day(nx.k) + ', in ' + daysTo(nx.k) + ' days' : 'All units vested') + ' · gain depends on the value at a liquidity event</span></button>'; }
+  if (B.gratuity && B.gratuity.cur) { var G = B.gratuity.cur;
+    o += '<button type="button" class="rowbtn" data-act="grat" style="flex-direction:column;align-items:stretch;gap:2px"><span style="display:flex;justify-content:space-between;align-items:baseline;gap:10px"><b>Gratuity</b><b class="num">' + inrC(G.amt) + '</b></span><span class="sub">If you left today · ' + (G.eligible ? 'eligible since ' + day(G.elig) : 'eligible from ' + day(G.elig) + ', in ' + G.daysToElig + ' days') + '</span></button>'; }
+  return o + '<p class="note">Tracked here for planning. Each counts in net worth only when it is paid out: SARs at a liquidity event or exit, gratuity in your full and final settlement.</p></section>';
+}
+function sarsSheet() {
+  var S2 = D.benefits.sars, st = S2.steps, at = function (k) { return new Date(k + 'T12:00:00').getTime(); };
+  var t0 = S2.grant ? at(S2.grant) : (st.length ? at(st[0].k) : 0), t1 = st.length ? at(st[st.length - 1].k) : 0, span = t1 - t0, pos = function (k) { return span > 0 ? Math.max(0, Math.min(100, (at(k) - t0) / span * 100)) : 0; };
+  var done = st.filter(function (x) { return x.k <= D.today; }), lastDone = done.length ? done[done.length - 1] : null, nx = sarNext(S2), vp = lastDone ? pos(lastDone.k) : 0, tp = pos(D.today);
+  var o = '<p class="small">' + esc([S2.by, S2.grant ? 'granted ' + day(S2.grant) : ''].filter(Boolean).join(' · ')) + ' · <span class="pill a">Not in net worth</span></p>';
+  o += '<div class="hv"><span class="small">Grant value</span><span class="small r">Quantity</span><span class="small r">Exercise price</span><b class="big" style="font-size:26px">' + (S2.grantValue != null ? inr(S2.grantValue) : '—') + '</b><b class="r num">' + units(S2.qty) + '</b><b class="r num">' + (S2.strike != null ? '₹' + S2.strike.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '—') + '</b></div>';
+  if (st.length && span > 0) {
+    o += '<div class="vt"><span class="tm" style="left:' + tp + '%">Today</span><div class="trk"><span class="vs" style="width:' + vp + '%"></span>' + (tp > vp ? '<span class="el" style="left:' + vp + '%;width:' + (tp - vp) + '%"></span>' : '') +
+      st.map(function (x) { return '<i style="left:' + pos(x.k) + '%"></i>'; }).join('') + '<em style="left:' + tp + '%"></em></div><div class="mk">' +
+      st.map(function (x) { var p = x.k.split('-'); return '<span style="left:' + pos(x.k) + '%">' + MONS[Number(p[1]) - 1] + ' ' + p[0].slice(2) + (x.pct != null ? '<br>' + pct(x.pct, 0) : '') + '</span>'; }).join('') + '</div></div>';
+    o += '<div class="vkey"><span>Vested</span><span class="u">Time passed, not yet vested</span></div>';
+  }
+  o += '<div class="stats" style="margin-top:10px">' + stat('Vested units', units(S2.vestedQty)) + stat('Not vested', units(S2.qty != null ? S2.qty - S2.vestedQty : null)) + stat('Value per unit', S2.fmv != null ? inr(S2.fmv) : 'Not known') + '</div>';
+  o += '<div class="tln" style="margin-top:8px">' + st.map(function (x) { var dn = x.k <= D.today, isNx = nx && x.k === nx.k;
+    return '<div class="s' + (dn ? ' done' : '') + '"><i></i><span>' + day(x.k) + (x.pct != null ? ' · ' + pct(x.pct, 0) : '') + '</span><b class="num">' + units(x.qty) + ' units</b><small>' + (S2.strike != null && x.qty != null ? 'Grant value ' + inr(x.qty * S2.strike) : '') + (dn ? ' · <span class="pill g">Vested</span>' : isNx ? ' · <span class="pill m">Next, in ' + daysTo(x.k) + ' days</span>' : '') + '</small></div>'; }).join('') + '</div>';
+  if (S2.strike != null && S2.qty != null) {
+    var rows = S2.fmv != null ? [[S2.fmv, 'now']] : [[S2.strike * 1.5, '1.5×'], [S2.strike * 2, '2×'], [S2.strike * 3, '3×']];
+    o += '<p class="sh" style="margin:14px 0 4px">What you\'d earn: (value per unit − ₹' + S2.strike.toLocaleString('en-IN', { maximumFractionDigits: 2 }) + ') × units</p><div class="wr h"><span>Value per unit</span><span>Vested now</span><span>All units</span></div>' +
+      rows.map(function (r) { var g = Math.max(0, r[0] - S2.strike); return '<div class="wr"><span class="num">' + inr(r[0]) + ' <i>' + r[1] + '</i></span><b class="num">' + inrC(g * S2.vestedQty) + '</b><b class="num">' + inrC(g * S2.qty) + '</b></div>'; }).join('') +
+      '<p class="note">At or below the exercise price, the SARs pay nothing.' + (S2.fmv == null ? ' Add "Current value per unit" to the SARs block on the Portfolio tab when the company shares one, and this shows your figure in place of these examples.' : '') + '</p>';
+  }
+  return o;
+}
+function svcTxt(s) { return (s.y ? s.y + ' y ' : '') + s.m + ' m'; }
+function gratSheet() {
+  var GG = D.benefits.gratuity, G = GG.cur;
+  var o = '<div style="display:flex;justify-content:space-between;align-items:center"><span class="pill a">Not in net worth</span><button type="button" class="ib" data-act="gratinfo" aria-label="How gratuity is worked out"><span class="ms">info</span></button></div>';
+  o += '<div class="stats" style="margin-top:6px">' + stat('Employer', esc(G.emp)) + stat('Joined', day(G.join)) + stat('Eligible from', day(G.elig)) + '</div>';
+  o += '<div class="big" style="font-size:28px;margin-top:12px">' + inr(G.amt) + '</div><p class="small" style="margin:0">If you left today' + (G.eligible ? '' : ', once eligible') + '</p>';
+  o += '<span class="trk" style="margin-top:8px"><span class="fil" style="width:' + (G.progress * 100).toFixed(1) + '%"></span></span><p class="small" style="margin:4px 0 0">' + (G.eligible ? 'Eligible since ' + day(G.elig) : svcTxt(G.svc) + ' of the 5 years to eligibility · ' + G.daysToElig + ' days to go') + '</p>';
+  o += '<div class="stats" style="margin-top:10px;padding-top:10px;border-top:1px solid var(--line);grid-template-columns:repeat(2,minmax(0,1fr))">' + stat('Wages used', inr(G.wages)) + stat('Service', svcTxt(G.svc), 'counts as ' + G.years + (G.years === 1 ? ' year' : ' years')) + stat('Added this year', inr(G.added)) + stat('Tax-free headroom left', inrC(G.headroom), 'of the ' + inrC(GG.limit) + ' lifetime limit') + '</div>';
+  o += '<p class="sh" style="margin:14px 0 2px">Employment</p>' + GG.rows.slice().reverse().map(function (r) {
+    return '<div class="er"><span><b>' + esc(r.emp) + '</b><i>' + day(r.join) + ' to ' + (r.exit ? day(r.exit) : 'now') + ' · ' + svcTxt(r.svc) + '</i></span><span class="r"><b class="num">' + (r.current ? inr(r.amt) : inr(r.paid || 0)) + '</b><i>' + (r.current ? 'if you left today' : r.paid ? 'paid out' : gratYrs(r.svc) < 5 ? 'under five years' : 'not paid') + '</i></span></div>'; }).join('');
+  return o;
+}
+function gratYrs(s) { return s.y + (s.m > 6 || (s.m === 6 && s.d > 0) ? 1 : 0); }
+function gratInfo() {
+  var GG = D.benefits.gratuity, G = GG.cur, prev = GG.rows.filter(function (r) { return !r.current; });
+  return '<div class="fx">15 ÷ 26 × wages × years</div>' + ([
+    ['Wages', inr(G.wages), 'The higher of basic (' + inr(G.basic) + ') and half the month\'s gross (' + inr(G.half) + ')'],
+    ['Years', String(G.years), svcTxt(G.svc) + ' ' + G.svc.d + ' d since ' + day(G.join) + '. A part-year over six months counts as a full year.'],
+    ['Gratuity', inr(G.amt), '15 ÷ 26 × ' + inr(G.wages) + ' × ' + G.years],
+    ['Added this year', inr(G.added), inr(G.amt) + ' today − ' + inr(G.startAmt) + ' on 1 Apr (' + G.startYears + ' years then)'],
+    ['Earlier employers', inr(GG.earlier), prev.map(function (r) { return r.emp + ' ' + inr(r.paid || 0); }).join(' · ') || 'None'],
+    ['Tax-free headroom left', inr(G.headroom), inr(GG.limit) + ' lifetime limit − ' + inr(GG.earlier) + ' earlier − ' + inr(G.amt) + ' here. Above the limit, gratuity is taxed as salary.']
+  ].map(function (k) { return '<div class="er"><span><b>' + esc(k[0]) + '</b><i>' + esc(k[2]) + '</i></span><span class="r"><b class="num">' + k[1] + '</b></span></div>'; }).join('')) + '<p class="note">Eligible after five years of continuous service. Paid in your full and final settlement when you leave.</p>';
+}
+
+/* ---------- Passing on your assets (Guard): a reference for family, organised from ARIA's guide ---------- */
+var PASS_URL = 'https://aria.org.in/1transfer-of-assets-on-death-of-the-holder/';
+var PASS = [
+  { n: 'Bank accounts and FDs', one: 'Survivor or nominee claims with a trust declaration; bank settles in 15 days', lead: 'Each bank sets its rules within RBI guidelines', cases: [
+    ['Joint, "either or survivor"', [['Needs', 'Death certificate, ID, trust declaration'], ['Result', 'Survivor moves the money; FDs close early without penalty']]],
+    ['Joint, no survivor clause', [['Result', 'Paid jointly to the survivor and the legal heirs']]],
+    ['Nominee registered', [['Needs', 'Death certificate, ID, trust declaration, two witnesses'], ['Result', 'No legal papers can be demanded; FDs can split between nominees']]],
+    ['No nominee', [['Result', 'Goes to legal heirs; a simpler route may apply if there is no will and no dispute']]]], note: 'Banks should settle claims within 15 days.' },
+  { n: 'Mutual funds', one: 'Forms T1, T2 or T3; ₹2 L decides the documents', lead: 'One form per fund house and holder combination', cases: [
+    ['Joint, a holder survives', [['Form', 'T1 if the first holder died; T2 if the second or third'], ['Result', 'Units move to the survivors in the original order']]],
+    ['Nominee registered', [['Form', 'T3, with the nominee\'s PAN and KYC'], ['Up to ₹2 L', 'Nominee\'s signature attested by the bank'], ['Above ₹2 L', 'Attested by a notary or magistrate']]],
+    ['No nominee', [['Form', 'T3, indemnity bond, legal heir affidavit'], ['Up to ₹2 L', 'Relationship proof and NOC from other heirs'], ['Above ₹2 L', 'Probate, legal heir or succession certificate']]]], note: 'Survivors and nominees hold the units for the legal heirs. Thresholds are from the guide, last updated Aug 2021; check with the fund house.' },
+  { n: 'Shares and demat', one: 'Transmission form to the depository participant', lead: 'Through your depository participant', cases: [
+    ['Joint, a holder survives', [['Needs', 'Transmission form, notarised death certificate'], ['Result', 'Holdings move to the survivor; the deceased\'s account closes']]],
+    ['Nominee registered', [['Needs', 'Transmission form, notarised death certificate'], ['Result', 'No will or succession certificate needed']]],
+    ['No nominee', [['Needs', 'Transmission form, death certificate, succession certificate, probate or letter of administration'], ['Small holdings', 'Up to ₹1 L: indemnity with surety, affidavit and NOCs from heirs']]]], note: 'Thresholds are from the guide, last updated Aug 2021; check with the depository participant.' },
+  { n: 'Locker', one: 'Nominee opens it with an inventory, as trustee', lead: 'Safe deposit locker', cases: [
+    ['Survivor or nominee', [['Needs', 'Death certificate, ID'], ['Result', 'An inventory is made; the nominee holds the contents for the legal heirs']]],
+    ['Neither', [['Needs', 'Death certificate, proof of legal representation'], ['Result', 'Opened by the executor (with a will) or a legal representative (without)']]]] },
+  { n: 'PPF', one: 'Closes; cannot be continued', lead: 'Public Provident Fund', cases: [
+    ['On death', [['Result', 'The account closes; the nominee or heir cannot continue it'], ['Interest', 'Paid until the end of the month before payment']]]] },
+  { n: 'EPF, EPS and EDLI', one: 'Forms 20, 10D and 51F; online with the UAN', lead: 'Through EPFO, online with the UAN', cases: [
+    ['EPF', [['Form', '20'], ['Result', 'Nominees get their share; without a nominee, family members share equally']]],
+    ['EPS pension', [['Form', '10D'], ['Result', 'Pension to the widow or widower, or the children']]],
+    ['EDLI insurance', [['Form', '51F'], ['Result', 'Up to ₹7 L to family members']]]] },
+  { n: 'NPS', one: 'Before 60, the full corpus goes to the nominee', lead: 'National Pension System', cases: [
+    ['Before 60', [['Result', 'The full corpus goes to the nominee or legal heir; no annuity is bought']]],
+    ['After the annuity', [['Result', 'Depends on the annuity chosen: return of purchase price, or the spouse continues at 50% or 100%']]]] },
+  { n: 'Life insurance', one: 'Tell the insurer; spouse, parent or child nominee keeps it', lead: 'Each insurer has its own claim process', cases: [
+    ['Claim', [['Who', 'Nominee, assignee, close relative or agent'], ['Needs', 'Claim form, death certificate, policy document, discharge form']]],
+    ['Nominee is spouse, parent or child', [['Result', 'Keeps the money as their own, not as a trustee for heirs (section 39(7), Insurance Act)']]],
+    ['Death within three years of the policy', [['Needs', 'Extra medical and identity forms; FIR and post-mortem report for an unnatural death']]]] },
+  { n: 'SGBs and RBI bonds', one: 'Nominee takes title', lead: 'Government bonds held with RBI', cases: [
+    ['Nominee registered', [['Result', 'The nominee takes title']]],
+    ['No nominee', [['Needs', 'Succession certificate, court decree, or a listed document such as a registered family settlement']]]] },
+  { n: 'Property', one: 'Society nomination is interim; a will needs probate', lead: 'Land, flats and houses', cases: [
+    ['Society nomination', [['Result', 'Interim only; the nominee holds it for the legal heirs']]],
+    ['With a will', [['Needs', 'Court certification of the will (probate)']]],
+    ['Without a will', [['Result', 'A family arrangement is the cheapest route; the legal process is slow, costly and can carry high stamp duty']]]] }
+];
+function vPass() {
+  return '<section class="card" style="padding-bottom:6px"><h2 class="ttl">Passing on your assets</h2><p class="small" style="margin:10px 0 0">Keep ready for every claim</p><div class="pchips"><span>Death certificate</span><span>Claimant ID and KYC</span><span>Cancelled cheque</span><span>Nominee or heir proof</span></div>' +
+    PASS.map(function (x, i) { return '<button type="button" class="rowbtn" data-act="pass" data-v="' + i + '"><span class="rl"><span>' + esc(x.n) + '</span><span class="sub">' + esc(x.one) + '</span></span><span class="ms chev" style="font-size:16px">chevron_right</span></button>'; }).join('') +
+    '<a class="src" href="' + PASS_URL + '" target="_blank" rel="noopener">Full guide: ARIA, Transfer of assets on death of the holder ↗</a></section>';
+}
+
 function vInvest() {
   var V = D.invest, o = header('Grow') + '<main>';
   if (!V) return o + '</main>';
@@ -1019,7 +1155,9 @@ function vInvest() {
   }
   o += '</div></section>';
   o += '<section class="card" style="padding-bottom:6px"><div style="display:flex;justify-content:space-between;align-items:baseline;padding-bottom:6px"><h2 class="ttl">By type</h2><span class="small">Value · ' + (V.ch && V.ch[per()] ? sinceLab(V.ch[per()].k) : PER[per()]) + '</span></div>';
-  V.types.forEach(function (t) {
+  var BEN = D.benefits && D.benefits.sars;
+  V.types.map(function (t) { return BEN ? Object.assign({}, t, { holdings: t.holdings.filter(function (h) { return !h.excl; }), nx: 0 }) : t; }).filter(function (t) { return t.holdings.length; }).forEach(function (t) {
+    if (BEN) t.n = t.holdings.length;
     var open = S.openType === t.t;
     if (per() !== 'd') { var any = false, sm = 0; t.holdings.forEach(function (h) { var H2 = !h.excl && D.holdings[h.id], c = H2 ? chg(H2.val, H2.ch) : null; if (c) { sm += c.d; any = true; } }); t = Object.assign({}, t, { d: any ? sm : null }); }
     o += '<button type="button" class="rowbtn" aria-expanded="' + open + '" data-act="type" data-v="' + esc(t.t) + '">' + lico(typeIcon(t.t)) + '<span class="rl"><b>' + esc(t.t) + '</b><span class="sub">' + t.n + (t.n === 1 ? ' holding' : ' holdings') + (t.nx ? ' · ' + t.nx + ' tracked only' : '') + '</span></span><span class="rr"><span class="rl" style="align-items:flex-end"><b class="num">' + (inrC(t.val)) + '</b><span class="num ' + cls(t.d) + '" style="font-size:12px;font-weight:600">' + (t.d == null || Math.abs(t.d) < 1 ? '—' : inrC(t.d, true)) + '</span></span><span class="ms chev" style="font-size:20px">' + (open ? 'expand_less' : 'expand_more') + '</span></span></button>';
@@ -1030,7 +1168,7 @@ function vInvest() {
       o += '</div>';
     }
   });
-  return o + '</section></main>';
+  return o + '</section>' + vBenefits() + '</main>';
 }
 
 /* ---------- Holding ---------- */
@@ -1129,7 +1267,7 @@ function vEpf(S2, h) {
 }
 
 /* ---------- Check ---------- */
-function ratioFmt(r) { return r.fmt === 'pct' ? pct(r.v) : r.fmt === 'months' ? r.v.toFixed(1) + ' months' : r.v.toFixed(2) + '×'; }
+function ratioFmt(r) { return r.fmt === 'inrh' ? '₹' + Math.round(r.v).toLocaleString('en-IN') + ' an hour' : r.fmt === 'pct' ? pct(r.v) : r.fmt === 'months' ? r.v.toFixed(1) + ' months' : r.v.toFixed(2) + '×'; }
 var ST_LABEL = { g: 'Healthy', a: 'Borderline', r: 'Off target' };
 function ratioSay(r) {
   var v = r.v;
@@ -1166,6 +1304,8 @@ function vCheck() {
   var ok = C.ratios.filter(function (r) { return r.st === 'g'; }).length, judged = C.ratios.filter(function (r) { return r.st; }).length;
   o += '<section class="card" style="padding-bottom:6px"><div style="display:flex;justify-content:space-between;align-items:baseline"><h2 class="ttl">Personal ratios</h2><span class="pill ' + (ok === judged ? 'g' : 'a') + '">' + ok + ' of ' + judged + ' healthy</span></div>';
   C.ratios.forEach(function (r, i) {
+    // Hourly worth: a figure to keep in mind, with the reminder under it; nothing to open
+    if (r.id === 'hw') { o += '<div class="rowbtn" style="flex-direction:column;align-items:stretch;gap:2px;cursor:default"><span style="display:flex;justify-content:space-between;align-items:baseline;gap:10px"><span style="font-weight:600">' + esc(r.n) + '</span><b class="num">' + ratioFmt(r) + '</b></span><span class="tbl">' + esc(r.sub) + '</span></div>'; return; }
     o += '<button type="button" class="rowbtn" data-act="ratio" data-v="' + i + '" style="flex-direction:column;align-items:stretch;gap:2px"><span style="display:flex;justify-content:space-between;align-items:center;gap:10px"><span style="font-weight:600">' + esc(r.n) + '</span><span style="display:flex;align-items:center;gap:8px"><b class="num">' + ratioFmt(r) + '</b>' + (r.st ? '<span class="pill ' + r.st + '">' + ST_LABEL[r.st] + '</span>' : '<span class="pill m">For reference</span>') + '</span></span>' + gauge(r) + '</button>';
   });
   o += '</section>';
@@ -1199,6 +1339,7 @@ function vCheck() {
     o += '<button type="button" class="card" data-act="page" data-v="locker" style="display:flex;flex-direction:column;gap:10px;text-align:left;cursor:pointer;width:100%"><span style="display:flex;justify-content:space-between;align-items:center;width:100%"><span class="ttl" style="padding:0;margin:0;border:0">Locker</span><span class="ms chev">chevron_right</span></span>' +
       '<span class="stats" style="width:100%">' + stat('Inside', L.items.length + ' items') + stat('Last visit', L.visits.length ? dayShort(L.visits[0].d) : '—', L.visits.length ? L.visits[0].d.slice(0, 4) : '') + stat('Locker', esc(bank || '—'), no ? 'No. ' + esc(no) : '') + '</span></button>';
   }
+  o += vPass();
   if (D.issues && D.issues.length) o += '<div class="box r">Some parts could not be read: ' + esc(D.issues.map(function (x) { return x.part + ' (' + x.msg + ')'; }).join('; ')) + '</div>';
   return o + '</main>';
 }
@@ -1328,7 +1469,7 @@ function searchIndex() {
   insGroups().forEach(function (g, i) { X.push(['Guard', g.person + ' · ' + g.cat, g.items.map(function (x) { return x.by; }).join(', '), inrC(g.cover), { act: 'insg', v: i, tab: 'check' }]); });
   ((C.locker || {}).items || []).forEach(function (it) { X.push(['Guard', it, 'In the locker', '', { act: 'page', v: 'locker' }]); });
   (C.policies || []).forEach(function (p) { X.push(['Guard', p.provider, polName(p) + ' · premium', p.last ? inrC(p.last.amt) : '', { act: 'page', v: 'premiums' }]); });
-  (C.ratios || []).forEach(function (r, i) { X.push(['Guard', r.n, r.sub, ratioFmt(r), { act: 'ratio', v: i, tab: 'check' }]); });
+  (C.ratios || []).forEach(function (r, i) { X.push(['Guard', r.n, r.sub, ratioFmt(r), r.id === 'hw' ? { tab: 'check' } : { act: 'ratio', v: i, tab: 'check' }]); });
   ((D.subs || {}).items || []).forEach(function (it) { X.push(['Spend', it.name, [it.plan, it.kind === 'Purchases' ? 'one-time purchase' : it.kind === 'Giving' ? 'giving' : (it.active ? 'active, ' : 'cancelled, ') + it.freq.toLowerCase()].filter(Boolean).join(' · '), inr(it.kind === 'Giving' || it.kind === 'Purchases' ? it.total : it.cur), { act: 'sub', v: it.id }]); });
   if (D.loan) X.push(['Pages', 'Home loan', D.loan.provider, inrC(D.loan.outstanding), { act: 'page', v: 'loan' }]);
   ((D.spend || {}).rewards || { programmes: [] }).programmes.forEach(function (p, i) { X.push(['Spend', p.n + ' reward points', grp(p.pts) + ' pts', inrC(p.val), { act: 'reward', v: i, tab: 'spend' }]); });
@@ -1388,6 +1529,10 @@ function kvRows(list) { return list.map(function (k) { return '<div class="row">
 function vSheet() {
   var s = S.sheet; if (!s) return '';
   if (s.type === 'info') return sheetWrap(s.t, '', s.html);
+  if (s.type === 'sars') return sheetWrap('Stock appreciation rights', '', sarsSheet());
+  if (s.type === 'grat') return sheetWrap('Gratuity', '', gratSheet());
+  if (s.type === 'gratinfo') return sheetWrap('How gratuity is worked out', '', gratInfo());
+  if (s.type === 'pass') { var PA = PASS[s.i]; return sheetWrap(PA.n, PA.lead, PA.cases.map(function (c) { return '<div class="sc"><div class="sch">' + esc(c[0]) + '</div>' + c[1].map(function (k) { return '<div class="kv2"><span>' + esc(k[0]) + '</span><b>' + esc(k[1]) + '</b></div>'; }).join('') + '</div>'; }).join('') + (PA.note ? '<p class="note">' + esc(PA.note) + '</p>' : '') + '<a class="src" href="' + PASS_URL + '" target="_blank" rel="noopener">Full guide: ARIA ↗</a>'); }
   if (s.type === 'target') {
     var H2 = D.home, TG = H2.target, gap = TG.v - H2.nw, t0 = new Date(D.today + 'T12:00:00'), td = TG.k ? new Date(TG.k + 'T12:00:00') : null;
     var left = td ? Math.round((td - t0) / 864e5) : null, mLeft = left != null && left > 0 ? Math.max(1, Math.ceil(left / 30.44)) : null, tu = tgtTime(TG);
@@ -1524,7 +1669,7 @@ function fitViewport() {
   else a.style.height = '';
 }
 if (window.visualViewport) { visualViewport.addEventListener('resize', function () { if (S.searchOpen) fitViewport(); }); visualViewport.addEventListener('scroll', function () { if (S.searchOpen) fitViewport(); }); }
-var ICONS = [[/^target/i, 'flag'], [/^subscriptions/i, 'subscriptions'], [/^overview$/i, 'bar_chart'], [/^net worth ·/i, 'account_balance_wallet'], [/net worth trend/i, 'monitoring'], [/inside now/i, 'inventory_2'], [/last visit/i, 'history'], [/locker details/i, 'lock'], [/^log$/i, 'receipt_long'], [/^visits$/i, 'history'], [/salary ·/i, 'work'], [/^markets/i, 'candlestick_chart'], [/movers/i, 'swap_vert'], [/^income ·/i, 'payments'], [/^by source/i, 'call_split'], [/^payslips/i, 'receipt_long'], [/^tax/i, 'account_balance'],
+var ICONS = [[/^target/i, 'flag'], [/^employer benefits/i, 'badge'], [/^passing on/i, 'family_restroom'], [/^subscriptions/i, 'subscriptions'], [/^overview$/i, 'bar_chart'], [/^net worth ·/i, 'account_balance_wallet'], [/net worth trend/i, 'monitoring'], [/inside now/i, 'inventory_2'], [/last visit/i, 'history'], [/locker details/i, 'lock'], [/^log$/i, 'receipt_long'], [/^visits$/i, 'history'], [/salary ·/i, 'work'], [/^markets/i, 'candlestick_chart'], [/movers/i, 'swap_vert'], [/^income ·/i, 'payments'], [/^by source/i, 'call_split'], [/^payslips/i, 'receipt_long'], [/^tax/i, 'account_balance'],
   [/^spent/i, 'shopping_bag'], [/^categories/i, 'category'], [/\bemi\b/i, 'home'], [/rewards|points/i, 'redeem'], [/total assets/i, 'account_balance_wallet'], [/allocation/i, 'donut_small'], [/^by type/i, 'format_list_bulleted'],
   [/ratios/i, 'speed'], [/insurance/i, 'verified_user'], [/^locker/i, 'lock'], [/data checks/i, 'fact_check'], [/loan details/i, 'real_estate_agent'], [/linked bank/i, 'account_balance'], [/^schedule/i, 'event_note'],
   [/^ledger/i, 'receipt_long'], [/^premiums paid/i, 'show_chart'], [/^premium growth/i, 'trending_up'], [/^policies/i, 'verified_user'], [/^next renewal/i, 'event_upcoming'], [/salary/i, 'work'], [/^(reit|sgb|dividends|savings)/i, 'payments'], [/^fy|^[a-z]+ 20\d\d/i, 'calendar_month']];
@@ -1579,6 +1724,9 @@ document.addEventListener('click', function (ev) {
     case 'exittax': S.sheet = { type: 'exittax' }; render(); break;
     case 'epffy': S.sheet = { type: 'epffy', v: v }; render(); break;
     case 'spendview': S.spendView = v; render(); break;
+    case 'earnview': S.earnView = v; render(); break;
+    case 'sars': case 'grat': case 'gratinfo': S.sheet = { type: a }; render(); break;
+    case 'pass': S.sheet = { type: 'pass', i: Number(v) }; render(); break;
     case 'nwrange': S.nwRange = v; render(); break;
     case 'ent': S.openEnt = S.openEnt === v ? null : v; render(); break;
     case 'ledgerall': S.ledgerAll = true; render(); break;
