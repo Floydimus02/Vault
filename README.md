@@ -36,35 +36,35 @@ I show you the leak. You pull the lever.
 
 ## Everything I track
 
-| Tab | Element | What you see | From your sheet |
-|---|---|---|---|
-| Home | Net worth | Tonight's total, assets and liabilities, change since yesterday, last week, last month and last year | **Net worth**, and the midnight snapshot |
-| Home | Target | One line: target, date and share reached, with a mark for time used. Tap for what's left and what it takes each month | `Target net worth` row on **Net worth** |
-| Home | Net worth trend | 7 days, 30 days or 12 months of nightly records | The midnight snapshot |
-| Home | Markets | Nifty 50, Nasdaq 100, US dollar, euro, pound, gold 24K and 22K, silver, crude, inflation, RBI repo rate. Each against its own previous close, the date beneath when that is older than a day | Markets block on **Portfolio** |
-| Home | Top movers | The holdings that moved your net worth most since the last close | **Net worth**, and the midnight snapshot |
-| Home | Alerts | EMI account running thin, renewals due, advance tax instalments | **Net worth**, **Insurance premiums**, **CoI** |
-| Earn | Income | Month or year: received, net pay, monthly average, full-year estimate, month-by-month bars | **CoI** payslip register, **Dividends & payouts** |
-| Earn | By source | Salary, dividends, REIT distributions, SGB interest, savings and FD interest, capital gains, bonus | **CoI**, **Dividends & payouts** |
-| Earn | Payslips | Every month's earnings and deductions, year on year | **CoI** tabs, one per year |
-| Earn | Payouts ledger | Every SGB coupon, REIT distribution (with its parts and TDS) and dividend, by the year it was paid | **Dividends & payouts** |
-| Earn | Tax | Liability under your regime, the other regime's figure, TDS and advance tax paid, the advance tax schedule, the full computation | **CoI** |
-| Spend | Spent this month | So far against your average month, how much of the month is left, where it will land | **Expenses** |
-| Spend | Categories | Each category for the month or the year, with its trend | **Expenses** |
-| Spend | Rewards and balances | Points in rupees, wallet balances, what expires when | **Net worth**, **Rewards ledger** |
-| Spend | Subscriptions | Renewals, price rises, donations and app purchases | **Subscriptions** |
-| Spend | Home loan | Outstanding, rate, EMI, interest left, prepayments, rate history, the statement | **Loan schedule** |
-| Grow | Total assets | Value, market gain, return, change since yesterday | **Net worth**, **Portfolio** |
-| Grow | Allocation | By purpose, asset class, liquidity and custodian, each with one line on what stands out | **Net worth** |
-| Grow | By type | Every holding by type: value, gain, XIRR, against a fixed deposit after tax, tax if sold today, every buy and sell | **Net worth**, **Portfolio**, **XIRR** |
-| Grow | EPF | Balance, employee and employer shares, pension, the passbook | **EPF** |
-| Grow | Employer benefits | SARs (grant, vesting timeline, what you'd earn) and gratuity (amount if you left today, eligibility, tax-free headroom, past employers). Tracked only, never in net worth | Benefits blocks on **Portfolio** |
-| Guard | Personal ratios | Savings rate, emergency cover, liquidity, debt service, housing cost, debt to assets, tax rate, each with a verdict; hourly worth, a reminder to be a time billionaire | Every tab above |
-| Guard | Insurance and coverage | Who is covered for what, premiums by year, the next renewal | **Insurance premiums** |
-| Guard | Locker | What's inside, every visit, what came in and went out | **Locker log** |
-| Guard | Passing on your legacy | How each kind of asset reaches your family: joint, nominee or neither, with forms and documents | Built in, from [ARIA's guide](https://aria.org.in/1transfer-of-assets-on-death-of-the-holder/) |
-| Everywhere | Search, privacy, themes | Find any figure; one tap hides large amounts; light or dark | |
-| Inbox | The letter | Net worth, what moved, what needs you today | Every tab above |
+| Element | What you see |
+|---|---|
+| Net worth | Tonight's total, assets and liabilities, change since yesterday, last week, last month and last year |
+| Target | One line: target, date and share reached, with a mark for time used. Tap for what's left and what it takes each month |
+| Net worth trend | 7 days, 30 days or 12 months of nightly records |
+| Markets | Nifty 50, Nasdaq 100, US dollar, euro, pound, gold 24K and 22K, silver, crude, inflation, RBI repo rate. Each against its own previous close, the date beneath when that is older than a day |
+| Top movers | The holdings that moved your net worth most since the last close |
+| Alerts | EMI account running thin, renewals due, advance tax instalments |
+| Income | Month or year: received, net pay, monthly average, full-year estimate, month-by-month bars |
+| By source | Salary, dividends, REIT distributions, SGB interest, savings and FD interest, capital gains, bonus |
+| Payslips | Every month's earnings and deductions, year on year |
+| Payouts ledger | Every SGB coupon, REIT distribution (with its parts and TDS) and dividend, by financial year |
+| Tax | Liability under your regime, the other regime's figure, TDS and advance tax paid, the advance tax schedule, the full computation |
+| Spent this month | So far against your average month, how much of the month is left, where it will land |
+| Categories | Each category for the month or the year, with its trend |
+| Rewards and balances | Points in rupees, wallet balances, what expires when |
+| Subscriptions | What is due next, any payment past due and not logged, renewals, price rises, donations and app purchases |
+| Home loan | Outstanding, rate, EMI, interest left, prepayments, rate history, the statement |
+| Total assets | Value, market gain, return, change since yesterday |
+| Allocation | By purpose, asset class, liquidity and custodian, each with one line on what stands out |
+| By type | Every holding by type: value, gain, XIRR, against a fixed deposit after tax, tax if sold today, every buy and sell; details behind ⓘ |
+| EPF | Balance, employee and employer shares, pension, the passbook |
+| Unrealised wealth | SARs (grant, vesting timeline, sample working of what you would earn) and gratuity (amount if you left today, eligibility, tax-free headroom, past employers). Tracked only; each joins net worth when paid |
+| Personal ratios | Savings rate, emergency cover, liquidity, debt service, housing cost, debt to assets, tax rate, each with a verdict; hourly worth, with its working for the financial year |
+| Insurance and coverage | Who is covered for what, premiums by year, the next renewal |
+| Locker | What's inside, every visit, what came in and went out |
+| Passing on your legacy | How each kind of asset reaches your family: joint, nominee or neither, with forms and documents, organised from [ARIA's guide](https://aria.org.in/1transfer-of-assets-on-death-of-the-holder/) |
+| Search, privacy, themes | Find any figure; one tap hides large amounts; light or dark |
+| The letter | Net worth, what moved, what needs you today |
 
 ## Home: I tell you where you stand
 
@@ -97,7 +97,7 @@ I show you the leak. You pull the lever.
 - **Against a plain FD, after tax.** If a fund can't beat it, you'll know.
 - **Where it all sits.** By purpose, asset class, liquidity and custodian.
 - **The loan, decoded.** Interest left, rate history, and what a prepayment saves.
-- **What your employer owes you.** SARs and gratuity, tracked to the day they pay out, never counted before.
+- **Money earned, not yet received.** SARs and gratuity, tracked until they pay out, never counted before.
 
 ## Guard: I protect what you've built
 
@@ -109,8 +109,8 @@ I show you the leak. You pull the lever.
 - **Your legacy, made easy to receive.** How each asset reaches your family: the forms, the papers, the order.
 
 <p align="center">
-  <img src="assets/screens-light-3.png#gh-light-mode-only" alt="Vault on three phones: Locker, Subscriptions and Insurance premiums">
-  <img src="assets/screens-dark-3.png#gh-dark-mode-only" alt="Vault on three phones: Locker, Subscriptions and Insurance premiums">
+  <img src="assets/screens-light-3.png#gh-light-mode-only" alt="Vault on three phones: SARs, Passing on your legacy and Locker">
+  <img src="assets/screens-dark-3.png#gh-dark-mode-only" alt="Vault on three phones: SARs, Passing on your legacy and Locker">
 </p>
 
 ## Every morning, a letter
@@ -284,7 +284,7 @@ A market that's closed keeps showing its last session's move, as the exchange do
 | Monthly | Loan statement lines, pasted as they come. Dates can be dates or text such as `05 Dec 2026` | **Loan schedule** |
 | Monthly | EPF passbook | **EPF** |
 | When it happens | A buy or sell | Its block on **XIRR**, and its units on **Portfolio** |
-| When it happens | Dividend, SGB coupon or REIT payout. A REIT distribution counts in the year it is paid, whatever quarter it is for | **Dividends & payouts** |
+| When it happens | Dividend, SGB coupon or REIT payout. A REIT distribution counts in the financial year its quarter label names (`FY 26/27 - Q1`); without a label, the year it was paid | **Dividends & payouts** |
 | When it happens | The RBI changes the repo rate: move the old rate and its date into the `RBI Repo Rate` block | **Portfolio** |
 | When it happens | A job change: close the old row with its exit date and payout, add the new one with `Current` | Gratuity block on **Portfolio** |
 | When it happens | A SAR grant, or a value per unit from the company | SARs block on **Portfolio** |
