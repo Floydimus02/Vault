@@ -1,11 +1,12 @@
 <img src="assets/banner-light.png#gh-light-mode-only" alt="Vault: a ledger in a letter">
 <img src="assets/banner-dark.png#gh-dark-mode-only" alt="Vault: a ledger in a letter">
 
-<a href="https://github.com/Floydimus02/Vault/stargazers"><img src="https://img.shields.io/github/stars/Floydimus02/Vault?style=social" alt="GitHub stars"></a> <a href="https://floydimus02.github.io/Vault/"><img src="https://img.shields.io/badge/Live%20demo-Open%20Vault%20%E2%86%92-2563EB?style=flat" alt="Live demo: open Vault"></a>
+<a href="https://github.com/Floydimus02/Vault/stargazers"><img src="https://img.shields.io/github/stars/Floydimus02/Vault?style=social" alt="GitHub stars"></a>
 
-**[Try the live demo →](https://floydimus02.github.io/Vault/)** It runs on made-up money, right in your browser.
+<a href="https://floydimus02.github.io/Vault/"><img src="https://img.shields.io/badge/Live%20demo-Open%20Vault%20%E2%86%92-2563EB?style=flat" alt="Live demo: open Vault"></a><br>
+It runs on made-up money, right in your browser.
 
-### How much are you worth?
+## How much are you worth?
 
 One question. One number. Few people can answer it.
 
@@ -156,9 +157,8 @@ White space, one typeface, one accent. Nothing else competes for your attention.
 
 ## Look once. Then decide.
 
-<a href="https://floydimus02.github.io/Vault/" target="_blank" rel="noopener"><b>Try the live demo →</b></a>
-
-The demo runs on made-up money. Yours will hit harder.
+<a href="https://floydimus02.github.io/Vault/"><img src="https://img.shields.io/badge/Live%20demo-Open%20Vault%20%E2%86%92-2563EB?style=flat" alt="Live demo: open Vault"></a><br>
+It runs on made-up money, right in your browser.
 
 <a href="https://github.com/Floydimus02/Vault/stargazers"><img src="https://img.shields.io/github/stars/Floydimus02/Vault?style=social" alt="GitHub stars"></a>
 <br>
