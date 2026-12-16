@@ -40,6 +40,8 @@ const CONFIG = {
   // Holdings left out of net worth and every other figure, matched on name, class, custodian and vehicle.
   // Stock appreciation rights are paper value until a liquidity event, and even then only the gain is paid.
   EXCLUDE: /stock appreciation right/i,
+  // The tab icon for the app: a PNG at a public address. Point this at your own copy if you fork the repo.
+  FAVICON: 'https://floydimus02.github.io/Vault/favicon-180.png',
   // Hourly worth on Guard: gross income ÷ (weekdays in the financial year − holidays − leave) × hours a day
   WORK: { HOLIDAYS: 12, LEAVE: 30, HOURS: 8 },
   // Gratuity: the lifetime tax-free limit for private-sector employees (section 10(10), Income-tax Act 1961)
@@ -127,9 +129,9 @@ function describeWorkbook() {
 function doGet(e) {
   if (e && e.parameter && e.parameter.view === 'email') {
     const s = buildSnapshot_('web');
-    return HtmlService.createHtmlOutput(s.html).setTitle('Vault').addMetaTag('viewport', 'width=device-width, initial-scale=1');
+    return HtmlService.createHtmlOutput(s.html).setTitle('Vault').setFaviconUrl(CONFIG.FAVICON).addMetaTag('viewport', 'width=device-width, initial-scale=1');
   }
-  return HtmlService.createHtmlOutputFromFile('Index').setTitle('Vault')
+  return HtmlService.createHtmlOutputFromFile('Index').setTitle('Vault').setFaviconUrl(CONFIG.FAVICON)
     .addMetaTag('viewport', 'width=device-width, initial-scale=1, viewport-fit=cover');
 }
 
