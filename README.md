@@ -34,16 +34,49 @@ I show you the leak. You pull the lever.
   <img src="assets/screens-dark-1.png#gh-dark-mode-only" alt="Vault on three phones: Grow, Home and Guard">
 </p>
 
+## Everything I track
+
+| Tab | Element | What you see | From your sheet |
+|---|---|---|---|
+| Home | Net worth | Tonight's total, assets and liabilities, change since yesterday, last week, last month and last year | **Net worth**, and the midnight snapshot |
+| Home | Target | One line: target, date and share reached, with a mark for time used. Tap for what's left and what it takes each month | `Target net worth` row on **Net worth** |
+| Home | Net worth trend | 7 days, 30 days or 12 months of nightly records | The midnight snapshot |
+| Home | Markets | Nifty 50, Nasdaq 100, US dollar, euro, pound, gold 24K and 22K, silver, crude, inflation, RBI repo rate. Each against its own previous close, the date beneath when that is older than a day | Markets block on **Portfolio** |
+| Home | Top movers | The holdings that moved your net worth most since the last close | **Net worth**, and the midnight snapshot |
+| Home | Alerts | EMI account running thin, renewals due, advance tax instalments | **Net worth**, **Insurance premiums**, **CoI** |
+| Earn | Income | Month or year: received, net pay, monthly average, full-year estimate, month-by-month bars | **CoI** payslip register, **Dividends & payouts** |
+| Earn | By source | Salary, dividends, REIT distributions, SGB interest, savings and FD interest, capital gains, bonus | **CoI**, **Dividends & payouts** |
+| Earn | Payslips | Every month's earnings and deductions, year on year | **CoI** tabs, one per year |
+| Earn | Payouts ledger | Every SGB coupon, REIT distribution (with its parts and TDS) and dividend, by the year it was paid | **Dividends & payouts** |
+| Earn | Tax | Liability under your regime, the other regime's figure, TDS and advance tax paid, the advance tax schedule, the full computation | **CoI** |
+| Spend | Spent this month | So far against your average month, how much of the month is left, where it will land | **Expenses** |
+| Spend | Categories | Each category for the month or the year, with its trend | **Expenses** |
+| Spend | Rewards and balances | Points in rupees, wallet balances, what expires when | **Net worth**, **Rewards ledger** |
+| Spend | Subscriptions | Renewals, price rises, donations and app purchases | **Subscriptions** |
+| Spend | Home loan | Outstanding, rate, EMI, interest left, prepayments, rate history, the statement | **Loan schedule** |
+| Grow | Total assets | Value, market gain, return, change since yesterday | **Net worth**, **Portfolio** |
+| Grow | Allocation | By purpose, asset class, liquidity and custodian, each with one line on what stands out | **Net worth** |
+| Grow | By type | Every holding by type: value, gain, XIRR, against a fixed deposit after tax, tax if sold today, every buy and sell | **Net worth**, **Portfolio**, **XIRR** |
+| Grow | EPF | Balance, employee and employer shares, pension, the passbook | **EPF** |
+| Grow | Employer benefits | SARs (grant, vesting timeline, what you'd earn) and gratuity (amount if you left today, eligibility, tax-free headroom, past employers). Tracked only, never in net worth | Benefits blocks on **Portfolio** |
+| Guard | Personal ratios | Savings rate, emergency cover, liquidity, debt service, housing cost, debt to assets, tax rate, each with a verdict; hourly worth, a reminder to be a time billionaire | Every tab above |
+| Guard | Insurance and coverage | Who is covered for what, premiums by year, the next renewal | **Insurance premiums** |
+| Guard | Locker | What's inside, every visit, what came in and went out | **Locker log** |
+| Guard | Passing on your assets | How each kind of asset reaches your family: joint, nominee or neither, with forms and documents | Built in, from [ARIA's guide](https://aria.org.in/1transfer-of-assets-on-death-of-the-holder/) |
+| Everywhere | Search, privacy, themes | Find any figure; one tap hides large amounts; light or dark | |
+| Inbox | The letter | Net worth, what moved, what needs you today | Every tab above |
+
 ## Home: I tell you where you stand
 
 - **Your net worth, every morning.** I log it at midnight and set it against yesterday, last week, last month, last year.
 - **How far to your target.** Set a target and a date on **Net worth**. I show what's left to go, how much of the time has passed, and what it takes each month.
-- **The markets that touch you.** Gold, silver, the dollar, crude. Read the way they hit your pocket: red when they cost you, green when they help.
+- **The markets that touch you.** Gold, silver, the dollar, crude, inflation and the repo rate. Read the way they hit your pocket: red when they cost you, green when they help.
 - **A warning before the bill.** An EMI account running thin. A renewal next week. An advance tax instalment due. You hear it from me first.
 
 ## Earn: I read what you earn
 
 - **Your salary, against last year's.** Month by month, from your own payslips.
+- **The month or the year.** One tap switches Income between this month and the year so far.
 - **Payouts, sorted honestly.** Dividends, SGB coupons, REIT distributions. I separate what is income from what is your own capital coming back.
 - **Both tax regimes, worked out.** Which one saves you more, and by how much.
 
@@ -64,6 +97,7 @@ I show you the leak. You pull the lever.
 - **Against a plain FD, after tax.** If a fund can't beat it, you'll know.
 - **Where it all sits.** By purpose, asset class, liquidity and custodian.
 - **The loan, decoded.** Interest left, rate history, and what a prepayment saves.
+- **What your employer owes you.** SARs and gratuity, tracked to the day they pay out, never counted before.
 
 ## Guard: I protect what you've built
 
@@ -71,6 +105,8 @@ I show you the leak. You pull the lever.
 - **Insurance with a memory.** Who is covered for what, when it renews, how fast premiums rise.
 - **Rewards in rupees.** What your points are worth, and when they expire.
 - **The locker, accounted for.** What is inside, who went in, what came out.
+- **What an hour of your work is worth.** A reminder that time is the asset you can't buy back.
+- **What your family will need.** How every asset passes on: the forms, the papers, the order.
 
 <p align="center">
   <img src="assets/screens-light-3.png#gh-light-mode-only" alt="Vault on three phones: Locker, Subscriptions and Insurance premiums">
@@ -185,6 +221,8 @@ Or run `setupWarmTrigger` once instead of adding `warmAppData` by hand; it creat
 1. Replace the example rows with yours, tab by tab. Keep the tab names, headings and row labels; the script finds everything by them. Delete any tab you don't need and its section disappears.
 2. For live prices, use formulas such as `=GOOGLEFINANCE("INDEXNSE:NIFTY_50")` in the Markets block on **Portfolio**, and `=GOOGLEFINANCE("NSE:ITC")` in each holding's **Current Price**.
 3. Keep each market's previous close beside its price, so its day change matches the market's own: for an index, its change (`=GOOGLEFINANCE("INDEXNSE:NIFTY_50","CHANGE")`) in the next cell; for a currency, the previous day's close (`=INDEX(GOOGLEFINANCE("CURRENCY:USDINR","price",TODAY()-1,TODAY(),"Daily"),2,2)`).
+4. Under the repo rate, keep the rate before its last change: an `RBI Repo Rate` label with the old rate below it and the date it took effect to its left.
+5. Optional: fill the employer benefits blocks on **Portfolio**. **SARs**: `Type` (SARS), `By`, `Grant date`, `Quantity`, `Exercise price`, `Total value`, and `Current value per unit` once the company shares one, then a table headed `Vesting period`, `Vested %`, `Vested quantity`. **Gratuity**: a `Gratuity` title over `Employer`, `Joining date`, `Exit date`, `Last drawn wages`, `Amount paid out`, one row per job; write `Current` as the exit date of today's job. Its wages come from the basic in your payslips.
 
 **7. Optional: crude oil**
 
@@ -222,7 +260,7 @@ Refreshes pause while search or a detail sheet is open, so nothing moves under y
 
 **What each change is measured against**
 
-Every market keeps its own hours, so a day's change follows each one's own previous close. Each row in the app says what it is against.
+Every market keeps its own hours, so a day's change follows each one's own previous close. The ⓘ beside Markets says what each row is against, and the date sits under a change whenever its baseline is older than a day.
 
 | Item | 1D against | From |
 |---|---|---|
@@ -230,6 +268,8 @@ Every market keeps its own hours, so a day's change follows each one's own previ
 | Nasdaq 100 | The last US session close | Price and change on **Portfolio** |
 | US dollar, euro, pound | The previous day's close | Price and previous close on **Portfolio** |
 | Gold, silver, crude | Last night's record | The midnight snapshot, as their sources give no previous close |
+| Inflation | The previous month's release, in percentage points | The two latest releases on **Portfolio** |
+| RBI repo rate | The rate before its last change, in percentage points | The `RBI Repo Rate` block on **Portfolio**, else the midnight snapshot |
 | Net worth, holdings, movers | Last night's record | The midnight snapshot |
 | 7D, 30D, 1Y, for everything | The midnight record nearest that date | The midnight snapshot |
 
@@ -244,7 +284,10 @@ A market that's closed keeps showing its last session's move, as the exchange do
 | Monthly | Loan statement lines, pasted as they come. Dates can be dates or text such as `05 Dec 2026` | **Loan schedule** |
 | Monthly | EPF passbook | **EPF** |
 | When it happens | A buy or sell | Its block on **XIRR**, and its units on **Portfolio** |
-| When it happens | Dividend, SGB coupon or REIT payout | **Dividends & payouts** |
+| When it happens | Dividend, SGB coupon or REIT payout. A REIT distribution counts in the year it is paid, whatever quarter it is for | **Dividends & payouts** |
+| When it happens | The RBI changes the repo rate: move the old rate and its date into the `RBI Repo Rate` block | **Portfolio** |
+| When it happens | A job change: close the old row with its exit date and payout, add the new one with `Current` | Gratuity block on **Portfolio** |
+| When it happens | A SAR grant, or a value per unit from the company | SARs block on **Portfolio** |
 | When it happens | Reward points earned or redeemed | **Rewards ledger**, and the balance on **Net worth** |
 | When it happens | Insurance renewal | **Insurance premiums** |
 | When it happens | A subscription payment, donation or app purchase | **Subscriptions** |
@@ -254,7 +297,7 @@ A market that's closed keeps showing its last session's move, as the exchange do
 
 ## Make it yours
 
-1. **Change a setting.** Edit `CONFIG` at the top of `Code.gs`: recipients, time zone, what's left out of net worth (`EXCLUDE`), rewards and the EMI alert. The ready-copy hours live in `WARM` in `Code.gs`: `FROM: 7, TO: 23`.
+1. **Change a setting.** Edit `CONFIG` at the top of `Code.gs`: recipients, time zone, what's left out of net worth (`EXCLUDE`), rewards, the EMI alert, the holidays, leave and hours behind hourly worth (`WORK`), and the gratuity tax-free limit (`GRATUITY_TAX_FREE`). The ready-copy hours live in `WARM` in `Code.gs`: `FROM: 7, TO: 23`.
 2. **Speed up a slow read.** Run `measureRead` and look at the slowest parts. Each tab is fetched once per read, so the usual causes are very large tabs and the data checks. `CHECK_TABS` in `CONFIG` lists the tabs the data checks scan; leave out tabs you don't need checked. Delete tabs Vault doesn't use, and clear unused rows and columns at the bottom and right of large tabs.
 3. **Change the look.** Edit the colour tokens under `:root` near the top of `Index.html`; `html.dark` holds the dark theme, and `ACC` sets the accent colour in both.
 4. **Fit a different sheet.** Run `describeWorkbook` in Apps Script, then follow [`PROMPT.md`](PROMPT.md). An AI assistant rewrites only the parts that read your sheet.
