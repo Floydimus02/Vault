@@ -41,7 +41,7 @@ const CONFIG = {
   // Stock appreciation rights are paper value until a liquidity event, and even then only the gain is paid.
   EXCLUDE: /stock appreciation right/i,
   // The tab icon for the app: a PNG at a public address. Point this at your own copy if you fork the repo.
-  FAVICON: 'https://floydimus02.github.io/Vault/favicon-180.png',
+  FAVICON: 'https://floydimus02.github.io/Vault/vault-icon.png',
   // Hourly worth on Guard: gross income ÷ (weekdays in the financial year − holidays − leave) × hours a day
   WORK: { HOLIDAYS: 12, LEAVE: 30, HOURS: 8 },
   // Gratuity: the lifetime tax-free limit for private-sector employees (section 10(10), Income-tax Act 1961)
