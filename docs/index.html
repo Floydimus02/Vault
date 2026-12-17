@@ -514,9 +514,10 @@ function bars(values, opts) {
 
 /* ---------- Home ---------- */
 // Small symbol badges for the markets table: currency signs, and Au / Ag for gold and silver
-function mktBadge(label) {
+// Indices show their day: an up arrow in green when the index rose, a down arrow in red when it fell, flat when unchanged
+function mktBadge(label, dir) {
   var t = /^usd/i.test(label) ? ['$', 'var(--bluebg)', 'var(--blue)'] : /^eur/i.test(label) ? ['€', 'var(--bluebg)', 'var(--blue)'] : /^gbp/i.test(label) ? ['£', 'var(--bluebg)', 'var(--blue)'] :
-    /^gold/i.test(label) ? ['Au', '#F6E7B0', '#7A5A00'] : /^silver/i.test(label) ? ['Ag', '#E3E7EE', '#4A5568'] : /^crude/i.test(label) ? ['<span class="ms" style="font-size:17px">oil_barrel</span>', '#ECE6DC', '#5B4630'] : /nifty|nasdaq/i.test(label) ? ['↗', 'var(--posbg)', 'var(--pos)'] : /inflation/i.test(label) ? ['%', 'var(--amberbg)', 'var(--amber)'] : /repo/i.test(label) ? ['₹', 'var(--amberbg)', 'var(--amber)'] : null;
+    /^gold/i.test(label) ? ['Au', '#F6E7B0', '#7A5A00'] : /^silver/i.test(label) ? ['Ag', '#E3E7EE', '#4A5568'] : /^crude/i.test(label) ? ['<span class="ms" style="font-size:17px">oil_barrel</span>', '#ECE6DC', '#5B4630'] : /nifty|nasdaq/i.test(label) ? (dir > 0 ? ['↗', 'var(--posbg)', 'var(--pos)'] : dir < 0 ? ['↘', 'var(--negbg)', 'var(--neg)'] : ['→', 'var(--chip)', 'var(--mute)']) : /inflation/i.test(label) ? ['%', 'var(--amberbg)', 'var(--amber)'] : /repo/i.test(label) ? ['₹', 'var(--amberbg)', 'var(--amber)'] : null;
   return t ? '<span aria-hidden="true" style="flex:none;width:26px;height:26px;border-radius:7px;display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;background:' + t[1] + ';color:' + t[2] + '">' + t[0] + '</span>' : '';
 }
 function vHome() {
@@ -605,7 +606,7 @@ function vHome() {
         : p != null ? '<span style="display:flex;flex-direction:column;align-items:flex-end;gap:1px"><span class="num ' + cls(inv ? -p : p) + '" style="font-weight:600">' + pct(p, 2, true) + '</span>' + (since ? '<span class="small">' + since + '</span>' : '') + '</span>'
         : '<span class="small" style="text-align:right">—</span>';
       // A two-line change cell (rates: change, then date) keeps the change on the row's line; the date hangs below it
-      return '<div class="grid3" style="padding:8px 0;border-bottom:1px solid var(--line);font-size:14px' + (m.kind === 'pct' || since ? ';align-items:baseline' : '') + '"><span style="display:flex;align-items:center;gap:8px;min-width:0">' + mktBadge(m.label) + '<span>' + esc(m.name || m.label) + '</span></span><span class="num" style="text-align:right">' + lvl + '</span>' + right + '</div>';
+      return '<div class="grid3" style="padding:8px 0;border-bottom:1px solid var(--line);font-size:14px' + (m.kind === 'pct' || since ? ';align-items:baseline' : '') + '"><span style="display:flex;align-items:center;gap:8px;min-width:0">' + mktBadge(m.label, p) + '<span>' + esc(m.name || m.label) + '</span></span><span class="num" style="text-align:right">' + lvl + '</span>' + right + '</div>';
     };
     var MG = [['Indices', function (m) { return m.kind === 'idx'; }], ['Currencies', function (m) { return m.kind === 'fx'; }], ['Commodities', function (m) { return m.kind === 'inr' || m.kind === 'usd'; }], ['Rates', function (m) { return m.kind === 'pct'; }]], placed = [];
     MG.forEach(function (g) {
