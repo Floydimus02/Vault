@@ -1,10 +1,20 @@
 <img src="assets/banner-light.png#gh-light-mode-only" alt="Vault: a ledger in a letter">
 <img src="assets/banner-dark.png#gh-dark-mode-only" alt="Vault: a ledger in a letter">
 
-<a href="https://github.com/Floydimus02/Vault/stargazers"><img src="https://img.shields.io/github/stars/Floydimus02/Vault?style=social" alt="GitHub stars"></a>
-
 <a href="https://floydimus02.github.io/Vault/"><img src="https://img.shields.io/badge/Live%20demo-Open%20Vault%20%E2%86%92-2563EB?style=flat" alt="Live demo: open Vault"></a><br>
 It runs on made-up money, right in your browser.
+
+<p>
+  <a href="https://github.com/Floydimus02/Vault/stargazers"><img src="https://img.shields.io/github/stars/Floydimus02/Vault?style=social" alt="GitHub stars"></a>
+  <a href="https://github.com/Floydimus02/Vault/forks"><img src="https://img.shields.io/github/forks/Floydimus02/Vault?style=social" alt="GitHub forks"></a>
+</p>
+
+<p>
+  <a href="https://github.com/Floydimus02/Vault/commits/main"><img src="https://img.shields.io/github/last-commit/Floydimus02/Vault?label=Updated&color=2563EB" alt="Last updated"></a>
+  <a href="https://github.com/Floydimus02/Vault#i-stay-yours"><img src="https://img.shields.io/badge/Private-No%20server%2C%20no%20tracker-0B7A5C" alt="Private: no server, no tracker"></a>
+  <a href="https://www.gnu.org/licenses/gpl-3.0.html"><img src="https://img.shields.io/badge/Licence-GPL--3.0-blue.svg" alt="Licence: GPL-3.0"></a>
+  <a href="https://github.com/Floydimus02/Vault"><img src="https://img.shields.io/badge/Free-Open%20source-0B7A5C" alt="Free and open source"></a>
+</p>
 
 ## How much are you worth?
 
