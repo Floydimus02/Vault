@@ -171,6 +171,7 @@ White space, one typeface, one accent. Nothing else competes for your attention.
 It runs on made-up money, right in your browser.
 
 <a href="https://github.com/Floydimus02/Vault/stargazers"><img src="https://img.shields.io/github/stars/Floydimus02/Vault?style=social" alt="GitHub stars"></a>
+<a href="https://github.com/Floydimus02/Vault/forks"><img src="https://img.shields.io/github/forks/Floydimus02/Vault?style=social" alt="GitHub forks"></a>
 <br>
 ## Get started
 
