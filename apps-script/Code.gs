@@ -46,6 +46,12 @@ const CONFIG = {
   WORK: { HOLIDAYS: 12, LEAVE: 30, HOURS: 8 },
   // Gratuity: the lifetime tax-free limit for private-sector employees (section 10(10), Income-tax Act 1961)
   GRATUITY_TAX_FREE: 2000000,
+  // Market hours on Home. MPC: the RBI's policy decision dates (the last day of each meeting); add next year's when the RBI publishes them.
+  // NSE holidays are fetched from NSE once a day and kept; NSE_FALLBACK is used only until the first fetch succeeds.
+  MARKET_CAL: {
+    MPC: ['2026-04-08', '2026-06-05', '2026-08-05', '2026-10-07', '2026-12-04', '2027-02-05'],
+    NSE_FALLBACK: ['2026-12-25']
+  },
   CLOSE_LABEL: 'Midnight',        // Shown in the email; match it to the recordDailyClose trigger's time.
   // Holdings shown in "Rewards and balances", matched on vehicle and instrument.
   // Points: write Amount: T as =(points*paise)/100, e.g. =(492*20)/100 for 492 points at 20 paise each.
@@ -1324,6 +1330,7 @@ function buildAppDataNow_() {
     loan,
     check: run('Check', () => appCheck_(ss, W, A, X, I, closes, now, ledger), null),
     subs: run('Subscriptions', () => appSubs_(ss, now), null),
+    calendar: run('Market calendar', () => marketCal_(), null),
     issues
   };
 }
@@ -2364,4 +2371,42 @@ function appBenefits_(ss, I, now) {
     out.gratuity = G;
   }
   return out.sars || out.gratuity ? out : null;
+}
+
+// Market calendar for the hours under each market on Home.
+// NSE's trading holidays come from NSE's own holiday list, fetched at most once in six hours. Every list that comes back
+// is merged into the saved copy (Script property NSE_HOLIDAYS), so past years stay and a failed fetch falls back to it.
+// US, UK and forex holidays follow fixed rules and are worked out on the page.
+function marketCal_() {
+  const C = CacheService.getScriptCache(), P = PropertiesService.getScriptProperties(), MC = CONFIG.MARKET_CAL || {};
+  const hit = JSON.parse(C.get('nse_hol') || 'null');
+  if (hit) return { nse: hit.d, nseSrc: hit.src, mpc: MC.MPC || [] };
+  const saved = JSON.parse(P.getProperty('NSE_HOLIDAYS') || '[]');
+  let got = null;
+  try {
+    const H = { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36', 'Accept': 'application/json, text/plain, */*', 'Accept-Language': 'en-GB,en;q=0.9' };
+    // NSE answers its data address only with the cookies its home page sets
+    const home = UrlFetchApp.fetch('https://www.nseindia.com/', { headers: H, muteHttpExceptions: true, followRedirects: true });
+    const sc = home.getAllHeaders()['Set-Cookie'], ck = (Array.isArray(sc) ? sc : sc ? [sc] : []).map(c => String(c).split(';')[0]).join('; ');
+    const r = UrlFetchApp.fetch('https://www.nseindia.com/api/holiday-master?type=trading', { headers: Object.assign({ Cookie: ck, Referer: 'https://www.nseindia.com/resources/exchange-communication-holidays' }, H), muteHttpExceptions: true });
+    if (r.getResponseCode() === 200) { const j = JSON.parse(r.getContentText()); got = nseDays_(j.CM || j.FO || []); }
+  } catch (e) { got = null; }
+  let d, src;
+  if (got && got.length) {
+    d = Array.from(new Set(saved.concat(got))).sort(); src = 'NSE';
+    P.setProperty('NSE_HOLIDAYS', JSON.stringify(d));
+    C.put('nse_hol', JSON.stringify({ d, src }), 6 * 3600);
+  } else {
+    d = Array.from(new Set(saved.concat(MC.NSE_FALLBACK || []))).sort(); src = saved.length ? 'saved' : 'fallback';
+    C.put('nse_hol', JSON.stringify({ d, src }), 3600);                    // try NSE again in an hour
+  }
+  return { nse: d, nseSrc: src, mpc: MC.MPC || [] };
+}
+// NSE writes dates as 26-Jan-2026; Vault keeps them as 2026-01-26
+function nseDays_(rows) {
+  const MO = { jan: 1, feb: 2, mar: 3, apr: 4, may: 5, jun: 6, jul: 7, aug: 8, sep: 9, oct: 10, nov: 11, dec: 12 };
+  return rows.map(r => {
+    const m = String(r.tradingDate || r.date || '').match(/(\d{1,2})-([A-Za-z]{3})-(\d{4})/);
+    return m && MO[m[2].toLowerCase()] ? m[3] + '-' + ('0' + MO[m[2].toLowerCase()]).slice(-2) + '-' + ('0' + m[1]).slice(-2) : null;
+  }).filter(Boolean);
 }

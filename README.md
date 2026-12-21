@@ -1,20 +1,12 @@
-<img src="assets/banner-light.png#gh-light-mode-only" alt="Vault: a ledger in a letter">
-<img src="assets/banner-dark.png#gh-dark-mode-only" alt="Vault: a ledger in a letter">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/banner-dark.png">
+  <img src="assets/banner-light.png" alt="Vault: a ledger in a letter">
+</picture>
+
+<a href="https://github.com/Floydimus02/Vault/stargazers"><img src="https://img.shields.io/github/stars/Floydimus02/Vault?style=social" alt="GitHub stars"></a>
 
 <a href="https://floydimus02.github.io/Vault/"><img src="https://img.shields.io/badge/Live%20demo-Open%20Vault%20%E2%86%92-2563EB?style=flat" alt="Live demo: open Vault"></a><br>
 It runs on made-up money, right in your browser.
-
-<p>
-  <a href="https://github.com/Floydimus02/Vault/stargazers"><img src="https://img.shields.io/github/stars/Floydimus02/Vault?style=social" alt="GitHub stars"></a>
-  <a href="https://github.com/Floydimus02/Vault/forks"><img src="https://img.shields.io/github/forks/Floydimus02/Vault?style=social" alt="GitHub forks"></a>
-</p>
-
-<p>
-  <a href="https://github.com/Floydimus02/Vault/commits/main"><img src="https://img.shields.io/github/last-commit/Floydimus02/Vault?label=Updated&color=2563EB" alt="Last updated"></a>
-  <a href="https://github.com/Floydimus02/Vault#i-stay-yours"><img src="https://img.shields.io/badge/Private-No%20server%2C%20no%20tracker-0B7A5C" alt="Private: no server, no tracker"></a>
-  <a href="https://www.gnu.org/licenses/gpl-3.0.html"><img src="https://img.shields.io/badge/Licence-GPL--3.0-blue.svg" alt="Licence: GPL-3.0"></a>
-  <a href="https://github.com/Floydimus02/Vault"><img src="https://img.shields.io/badge/Free-Open%20source-0B7A5C" alt="Free and open source"></a>
-</p>
 
 ## How much are you worth?
 
@@ -44,8 +36,10 @@ Down to 10 mm: one lot of one fund, and the tax if you sold it tomorrow.
 I show you the leak. You pull the lever.
 
 <p align="center">
-  <img src="assets/screens-light-1.png#gh-light-mode-only" alt="Vault on three phones: Grow, Home and Guard">
-  <img src="assets/screens-dark-1.png#gh-dark-mode-only" alt="Vault on three phones: Grow, Home and Guard">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/screens-dark-1.png">
+    <img src="assets/screens-light-1.png" alt="Vault on three phones: Grow, Home and Guard">
+  </picture>
 </p>
 
 ## Everything I track
@@ -55,7 +49,7 @@ I show you the leak. You pull the lever.
 | Net worth | Tonight's total, assets and liabilities, change since yesterday, last week, last month and last year |
 | Target | One line: target, date and share reached, with a mark for time used. Tap for what's left and what it takes each month |
 | Net worth trend | 7 days, 30 days or 12 months of nightly records |
-| Markets | Nifty 50, Nasdaq 100, US dollar, euro, pound, gold 24K and 22K, silver, crude, inflation, RBI repo rate. Each against its own previous close, the date beneath when that is older than a day |
+| Markets | Nifty 50, Nasdaq 100, US dollar, euro, pound, gold 24K and 22K, silver, crude, inflation, RBI repo rate. Each against its own previous close, the date beneath when that is older than a day. Under each market, its hours in your time zone: a green dot while open, amber in pre-open or after-hours, grey when closed, with holidays. Inflation and repo show how often they change and the next date |
 | Top movers | The holdings that moved your net worth most since the last close |
 | Alerts | EMI account running thin, renewals due, advance tax instalments |
 | Income | Month or year: received, net pay, monthly average, full-year estimate, month-by-month bars |
@@ -101,8 +95,10 @@ I show you the leak. You pull the lever.
 - **The quiet ones.** Subscriptions that renew, prices that creep up, plans you forgot to cancel.
 
 <p align="center">
-  <img src="assets/screens-light-2.png#gh-light-mode-only" alt="Vault on three phones: Earn, Spend and Home loan">
-  <img src="assets/screens-dark-2.png#gh-dark-mode-only" alt="Vault on three phones: Earn, Spend and Home loan">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/screens-dark-2.png">
+    <img src="assets/screens-light-2.png" alt="Vault on three phones: Earn, Spend and Home loan">
+  </picture>
 </p>
 
 ## Grow: I judge what you invest
@@ -123,8 +119,10 @@ I show you the leak. You pull the lever.
 - **Your legacy, made easy to receive.** How each asset reaches your family: the forms, the papers, the order.
 
 <p align="center">
-  <img src="assets/screens-light-3.png#gh-light-mode-only" alt="Vault on three phones: SARs, Passing on your legacy and Locker">
-  <img src="assets/screens-dark-3.png#gh-dark-mode-only" alt="Vault on three phones: SARs, Passing on your legacy and Locker">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/screens-dark-3.png">
+    <img src="assets/screens-light-3.png" alt="Vault on three phones: SARs, Passing on your legacy and Locker">
+  </picture>
 </p>
 
 ## Every morning, a letter
@@ -134,8 +132,10 @@ Prefer your inbox to an app? I write to you. Net worth, what moved, what needs y
 <details>
 <summary><b>See the letter</b></summary>
 <p align="center">
-  <img src="assets/email-light.png#gh-light-mode-only" width="420" alt="The Vault letter">
-  <img src="assets/email-dark.png#gh-dark-mode-only" width="420" alt="The Vault letter">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/email-dark.png">
+    <img src="assets/email-light.png" width="420" alt="The Vault letter">
+  </picture>
 </p>
 </details>
 
@@ -171,7 +171,6 @@ White space, one typeface, one accent. Nothing else competes for your attention.
 It runs on made-up money, right in your browser.
 
 <a href="https://github.com/Floydimus02/Vault/stargazers"><img src="https://img.shields.io/github/stars/Floydimus02/Vault?style=social" alt="GitHub stars"></a>
-<a href="https://github.com/Floydimus02/Vault/forks"><img src="https://img.shields.io/github/forks/Floydimus02/Vault?style=social" alt="GitHub forks"></a>
 <br>
 ## Get started
 
@@ -275,6 +274,8 @@ Refreshes pause while search or a detail sheet is open, so nothing moves under y
 **What each change is measured against**
 
 Every market keeps its own hours, so a day's change follows each one's own previous close. The ⓘ beside Markets says what each row is against, and the date sits under a change whenever its baseline is older than a day.
+
+Each market also shows its hours, worked out in your own time zone with daylight saving: when it opens, closes or next publishes. Nifty follows NSE, Nasdaq its pre-market, regular and after-hours sessions, crude the ICE Brent hours, currencies the global market from Sunday 5 PM to Friday 5 PM New York time, and gold and silver the IBJA rates at about 12:05 PM and 5:05 PM IST. US, UK and forex holidays follow their fixed rules. NSE's holidays (which IBJA follows) come from NSE's own list, fetched at most every six hours and kept, so the first run asks permission to connect to an external service. The RBI's policy dates sit in `CONFIG.MARKET_CAL.MPC`; add the next year's when the RBI publishes them.
 
 | Item | 1D against | From |
 |---|---|---|
