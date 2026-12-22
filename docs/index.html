@@ -203,9 +203,9 @@ main{padding:20px 16px 32px;gap:16px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px 20px 18px}
 .card:has(.big),[data-view=home] main>section.card:first-of-type,[data-view=income] main>section.card:first-of-type,[data-view=spend] main>section.card:first-of-type,[data-view=invest] main>section.card:first-of-type,[data-view=check] main>section.card:first-of-type{box-shadow:var(--lift);border-color:transparent}
 .sh.mgrp{margin:12px 0 0;padding-bottom:2px;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
-/* Market hours: green pulses while open, amber in pre-open or after-hours, grey when closed */
+/* Market hours: green pulses while open, amber in pre-open or after-hours, grey when closed. With reduced motion on, the green dot fades in and out without the ring */
 .mdot{width:7px;height:7px;border-radius:50%;display:inline-block;flex:none}.mdot.open{background:#22C55E;animation:mpulse 2.4s ease-in-out infinite}.mdot.pre,.mdot.post{background:#F5A524}.mdot.closed{background:var(--mute);opacity:.45}
-@keyframes mpulse{0%,100%{box-shadow:0 0 0 0 rgba(34,197,94,.55);opacity:1}50%{box-shadow:0 0 0 5px rgba(34,197,94,0);opacity:.55}}@media (prefers-reduced-motion:reduce){.mdot.open{animation:none}}
+@keyframes mpulse{0%,100%{box-shadow:0 0 0 0 rgba(34,197,94,.55);opacity:1}50%{box-shadow:0 0 0 5px rgba(34,197,94,0);opacity:.55}}@keyframes mfade{0%,100%{opacity:1}50%{opacity:.35}}@media (prefers-reduced-motion:reduce){.mdot.open{animation:mfade 2.4s ease-in-out infinite}}
 .mname{display:flex;flex-direction:column;min-width:0;overflow:hidden}.msub{display:flex;align-items:center;gap:5px;font-size:11.5px;color:var(--mute);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.msub:empty{display:none}
 .mgst{display:inline-flex;align-items:center;gap:5px;white-space:nowrap;font-weight:500;font-size:11.5px;color:var(--mute);text-transform:none;letter-spacing:0}
 .lico{flex:none;width:24px;font-size:22px;line-height:1;color:var(--acc);text-align:center}
@@ -744,8 +744,7 @@ function vHome() {
     var rest = H.markets.filter(function (m) { return placed.indexOf(m) < 0; });
     if (rest.length) o += '<p class="sh mgrp">Other</p>' + rest.map(mrow).join('');
     o += '<p class="small" style="margin:8px 0 0">Times in your time zone' + (HRS.zone() ? ' (' + esc(HRS.zone()) + ')' : '') + '.</p>';
-    var src = D.calendar && D.calendar.nseSrc;
-    mInfo('Green: open. Amber: pre-open or after-hours. Grey: closed.', 'Indices and crude follow their exchange\'s sessions, currencies the global market (Sunday 5 PM to Friday 5 PM New York time), gold and silver the IBJA rates at about 12:05 PM and 5:05 PM IST on working days. Holidays: NSE\'s list' + (src === 'NSE' ? ', fetched from NSE' : src === 'saved' ? ', from the last copy fetched from NSE' : ', not yet fetched from NSE') + ' (IBJA follows it); US, UK and forex holidays by their fixed rules. Inflation comes out on the 12th; repo decisions follow the RBI\'s meeting dates in CONFIG.', 'The dot by each time');
+    mInfo('Green: open. Amber: pre-open or after-hours. Grey: closed.', 'Indices and crude follow their exchange\'s sessions, currencies the global market (Sunday 5 PM to Friday 5 PM New York time), gold and silver the IBJA rates at about 12:05 PM and 5:05 PM IST on working days. Holidays: NSE\'s list in CONFIG (IBJA follows it); US, UK and forex holidays by their fixed rules. Inflation comes out on the 12th; repo decisions follow the RBI\'s meeting dates in CONFIG.', 'The dot by each time');
     if (MINFO.length) o += '<div class="bl">' + MINFO.map(function (g) { return '<div><b>' + g.n.map(esc).join(', ') + '</b><span>' + esc(g.k) + '</span>' + (g.why ? '<small>' + esc(g.why) + '</small>' : '') + '</div>'; }).join('') + (MR === 'd' ? '<div><b>7D, 30D and 1Y</b><span>Vault\'s midnight record nearest that date</span><small>Every market, priced or published, is compared with the same nightly save, so longer periods line up across markets.</small></div>' : '') + '</div>';
     o += '</section>';
   }
