@@ -14,7 +14,7 @@ It runs on made-up money, right in your browser.
 <p>
   <a href="https://github.com/Floydimus02/Vault/commits/main"><img src="https://img.shields.io/github/last-commit/Floydimus02/Vault?label=Updated&color=BDB2FF" alt="Last updated"></a>
   <a href="https://github.com/Floydimus02/Vault#i-stay-yours"><img src="https://img.shields.io/badge/Private-No%20server%2C%20no%20tracker-FFC6FF" alt="Private: no server, no tracker"></a>
-  <a href="https://www.gnu.org/licenses/gpl-3.0.html"><img src="https://img.shields.io/badge/Licence-GPL--3.0-9BF6FF" alt="Licence: GPL-3.0"></a>
+  <a href="https://www.gnu.org/licenses/agpl-3.0.html"><img src="https://img.shields.io/badge/Licence-AGPL--3.0-9BF6FF" alt="Licence: AGPL-3.0"></a>
   <a href="https://github.com/Floydimus02/Vault"><img src="https://img.shields.io/badge/Free-Open%20source-CAFFBF" alt="Free and open source"></a>
 </p>
 
@@ -201,6 +201,7 @@ Vault/
 ├── PROMPT.md          Adapts Code.gs to a sheet laid out differently
 ├── docs/              The live demo, served by GitHub Pages
 ├── assets/            Images for this page
+├── NOTICE.md
 └── LICENSE
 ```
 
@@ -330,12 +331,44 @@ A market that's closed keeps showing its last session's move, as the exchange do
 4. **Fit a different sheet.** Run `describeWorkbook` in Apps Script, then follow [`PROMPT.md`](PROMPT.md). An AI assistant rewrites only the parts that read your sheet.
 5. **Publish it.** After any change: **Deploy → Manage deployments → ✏️ → Version: New version → Deploy**. The URL stays the same. To check first, open **Deploy → Test deployments**.
 
-## License
+## Credits
 
-[![License: GPL-3.0](https://img.shields.io/badge/License-GPL--3.0-blue.svg)](https://www.gnu.org/licenses/gpl-3.0)
+### People
 
-Copyright (C) 2026 Floydimus.
+| Who | What they did | Licence of their work |
+|---|---|---|
+| [Floydimus](https://www.prismo.net/) | Idea, design, code, writing and images | [AGPL-3.0](https://www.gnu.org/licenses/agpl-3.0.html) |
 
-Vault is free software under the GNU General Public License v3.0. Any distributed version, modified or not, must remain open under the same license; it can never be made closed-source or proprietary. It is distributed without any warranty. See [LICENSE](LICENSE) for the full text.
+### Built with
 
-Vault is not financial or tax advice.
+| What | Made by | Licence |
+|---|---|---|
+| [Inter](https://github.com/rsms/inter) | The Inter Project Authors | [SIL Open Font License 1.1](https://openfontlicense.org) |
+| [Material Symbols](https://github.com/google/material-design-icons) | Google | [Apache 2.0](https://www.apache.org/licenses/LICENSE-2.0) |
+
+### References
+
+| Source | Used for | Licence |
+|---|---|---|
+| [OilPriceAPI](https://www.oilpriceapi.com) | Crude oil price, optional | Online service, own terms |
+| [ARIA: transfer of assets on death of the holder](https://aria.org.in/1transfer-of-assets-on-death-of-the-holder/) | The guide on passing on assets | Article, linked only |
+
+## Licence
+
+[![Licence: AGPL-3.0](https://img.shields.io/badge/Licence-AGPL--3.0-9BF6FF)](https://www.gnu.org/licenses/agpl-3.0.html)
+
+Copyright (C) 2026 [Floydimus](https://www.prismo.net/).
+
+**You can** use, study, change, share and sell Vault.
+
+**You must**, if you share it or host a modified version for others:
+
+- offer the full source under the same licence
+- keep the credit to Floydimus in the code and the app
+- say what you changed
+
+**Third-party parts** keep their own licences, listed under [Credits](#credits).
+
+**Contributions** are welcome, and are accepted under the same licence.
+
+**No warranty.** Vault is not financial or tax advice. See [LICENSE](LICENSE) and [NOTICE.md](NOTICE.md) for the full terms.
