@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+# Copyright (C) 2026 Floydimus. Credit term: see NOTICE.md
+
 """Builds Vault-template.xlsx: a made-up workbook with every tab the email and the web app read.
    python3 make_template.py <old-template.xlsx> <out.xlsx>   (then recalculate with LibreOffice)"""
 import sys, random, datetime as dt, json

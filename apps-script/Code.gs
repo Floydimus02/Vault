@@ -17,8 +17,9 @@
  *
  * Changed the sheet's layout? See PROMPT.md.
  *
- * Copyright (C) 2026 Floydimus.
- * Free software under the GNU General Public License v3.0. See LICENSE.
+ * SPDX-License-Identifier: AGPL-3.0-only
+ * Copyright (C) 2026 Floydimus. Credit term: see NOTICE.md
+ * Free software: share it, or host a modified version, and you must offer the source. See LICENSE.
  * Distributed WITHOUT ANY WARRANTY. Not financial or tax advice.
  *
  * The daily close adds one row a day to a hidden tab (CONFIG.LOG_TAB). Every comparison

@@ -13,6 +13,9 @@
  *
  * The free plan allows 50 requests a day. Hourly refreshes use 24, leaving room for testCrude.
  * A failed refresh keeps the last price in the cell.
+ *
+ * SPDX-License-Identifier: AGPL-3.0-only
+ * Copyright (C) 2026 Floydimus. Credit term: see NOTICE.md
  */
 const CRUDE = { CODE: 'BRENT_CRUDE_USD', TAB: /portfolio/i, LABEL: /^(crude(\s*oil)?|brent(\s*crude)?)\b/i, EVERY_HOURS: 1 };
 
