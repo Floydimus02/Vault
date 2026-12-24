@@ -4,11 +4,11 @@ The full licence is in [LICENSE](LICENSE). This file says who made Vault, how to
 
 ## 1. Owners
 
-Copyright (C) 2026 [Floydimus](https://www.prismo.net/)
+Copyright (C) 2026 [Floydimus](https://butwhy.wtf/)
 
 | Who | What they did | Licence of their work |
 |---|---|---|
-| [Floydimus](https://www.prismo.net/) | Idea, design, code, writing and images | [AGPL-3.0](https://www.gnu.org/licenses/agpl-3.0.html) |
+| [Floydimus](https://butwhy.wtf/) | Idea, design, code, writing and images | [AGPL-3.0](https://www.gnu.org/licenses/agpl-3.0.html) |
 
 ## 2. Credit
 
@@ -16,9 +16,9 @@ This is an additional term under section 7(b) of the GNU Affero General Public L
 
 If you share Vault, or a version based on it, you must keep this credit in the source code and in the legal notices the app shows its users:
 
-> Based on Vault by Floydimus
+> Based on Vault by [Floydimus](https://butwhy.wtf/)
 > https://github.com/Floydimus02/Vault
-> https://www.prismo.net/
+> https://butwhy.wtf/
 
 An unmodified copy may keep the credit it came with instead.
 
