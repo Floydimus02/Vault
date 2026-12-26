@@ -350,15 +350,15 @@ var lt = setInterval(function () {
 }, 1800);
 syncBlobs();
 
-/* ---------- Fit phone screens ---------- */
-// Vault is laid out for a 390-pixel-wide screen. Phones report different widths, and Android's font and display size settings
-// change them too. Below 600, the whole app scales evenly, down or up, so it looks the same as on a 390-wide screen.
+/* ---------- Fit narrow screens ---------- */
+// Vault is laid out for a 390-pixel-wide screen. Phones set to a larger display size report fewer pixels (often 360),
+// which made labels wrap. Below 390, the whole app scales down evenly, so it looks the same as on a 390-wide screen.
 var FIT_WIDTH = 390, ZOOM = 1;
 function fitWidth() {
-  var w = window.innerWidth || FIT_WIDTH;
-  var z = w < 600 ? Math.round(w / FIT_WIDTH * 1000) / 1000 : 1;
+  var w = Math.min(window.innerWidth || FIT_WIDTH, document.documentElement.clientWidth || FIT_WIDTH);
+  var z = w < FIT_WIDTH ? Math.round(w / FIT_WIDTH * 1000) / 1000 : 1;
   var r = document.documentElement;
-  // When scaled, the app's own height is set so it still fills the screen exactly.
+  // Scaled down, the app's own height is set so it still fills the screen exactly.
   r.style.setProperty('--apph', z === 1 ? '100dvh' : (window.innerHeight / z) + 'px');
   if (z === ZOOM) return;
   ZOOM = z;
@@ -1918,10 +1918,8 @@ var TIP = null;
 function tipShow(el) {
   if (!TIP) { TIP = document.createElement('div'); TIP.id = 'tip'; TIP.setAttribute('role', 'status'); document.body.appendChild(TIP); }
   var r = el.getBoundingClientRect(); TIP.textContent = el.getAttribute('data-tip');
-  TIP.style.display = 'block';
-  // k: how far this browser's measurements are scaled by the app's zoom, so the tooltip lands on its mark at any zoom
-  var w = TIP.offsetWidth, k = TIP.getBoundingClientRect().width / w || 1, cx = Math.min(window.innerWidth / ZOOM - w / 2 - 8, Math.max(w / 2 + 8, (r.left + r.width / 2) / k));
-  TIP.style.left = cx + 'px'; TIP.style.top = Math.max(8, r.top / k - 8) + 'px';
+  TIP.style.display = 'block'; var w = TIP.offsetWidth, cx = Math.min(window.innerWidth - w / 2 - 8, Math.max(w / 2 + 8, r.left + r.width / 2));
+  TIP.style.left = cx + 'px'; TIP.style.top = Math.max(8, r.top - 8) + 'px';
 }
 function tipHide() { if (TIP) TIP.style.display = 'none'; }
 document.addEventListener('pointerover', function (ev) { if (ev.pointerType !== 'mouse') return; var el = ev.target.closest && ev.target.closest('[data-tip]'); if (el) tipShow(el); else tipHide(); });
